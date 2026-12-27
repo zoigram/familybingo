@@ -1,0 +1,634 @@
+{
+ "1": {
+  "nombre": "Uno",
+  "rimas": [
+   "Como el uno no hay ninguno.",
+   "Tempranito, antes del desayuno."
+  ]
+ },
+ "2": {
+  "nombre": "Dos",
+  "rimas": [
+   "Un patito que dice ¡cuac! a los dos.",
+   "¡Qué frío, me ha entrado la tos!"
+  ]
+ },
+ "3": {
+  "nombre": "Tres",
+  "rimas": [
+   "La casa al revés.",
+   "¡En esta mesa no hay estrés!"
+  ]
+ },
+ "4": {
+  "nombre": "Cuatro",
+  "rimas": [
+   "El gato con zapato.",
+   "¡Vamos a pasar un buen rato!"
+  ]
+ },
+ "5": {
+  "nombre": "Cinco",
+  "rimas": [
+   "Damos un buen brinco.",
+   "¡Choca esos cinco!"
+  ]
+ },
+ "6": {
+  "nombre": "Seis",
+  "rimas": [
+   "¡A ver si acertáis lo que veis!",
+   "¡Silencio, que no me oiréis!"
+  ]
+ },
+ "7": {
+  "nombre": "Siete",
+  "rimas": [
+   "Un número de rechupete.",
+   "La tortuga se ha comprado un patinete."
+  ]
+ },
+ "8": {
+  "nombre": "Ocho",
+  "rimas": [
+   "El que no cante se come un bizcocho.",
+   "¡Más largo que la nariz de Pinocho!"
+  ]
+ },
+ "9": {
+  "nombre": "Nueve",
+  "rimas": [
+   "Hoy en el bingo no llueve.",
+   "¡Frío, frío, que traigan la nieve!"
+  ]
+ },
+ "10": {
+  "nombre": "Diez",
+  "rimas": [
+   "Un aplauso otra vez.",
+   "La nota que nunca saqué en inglés."
+  ]
+ },
+ "11": {
+  "nombre": "Once",
+  "rimas": [
+   "La campana de bronce.",
+   "¡Ni oro ni plata, medalla de bronce!"
+  ]
+ },
+ "12": {
+  "nombre": "Doce",
+  "rimas": [
+   "Todo el mundo se conoce.",
+   "¡Corre, Cenicienta, que nadie te conoce!"
+  ]
+ },
+ "13": {
+  "nombre": "Trece",
+  "rimas": [
+   "El que no lo tenga que no bostece.",
+   "¡Cuidado, que el gato negro aparece!"
+  ]
+ },
+ "14": {
+  "nombre": "Catorce",
+  "rimas": [
+   "¡Que nadie se esforce!",
+   "¡Día de los enamorados, un beso al que tengas al lado!"
+  ]
+ },
+ "15": {
+  "nombre": "Quince",
+  "rimas": [
+   "La niña bonita, que no se quita.",
+   "La niña bonita, ¡que a todos invita!"
+  ]
+ },
+ "16": {
+  "nombre": "Dieciséis",
+  "rimas": [
+   "¡A cantar que ya sabéis!",
+   "¡A soplar las velas, si podéis!"
+  ]
+ },
+ "17": {
+  "nombre": "Diecisiete",
+  "rimas": [
+   "Me pongo el sombrero y el gorrete.",
+   "¡Saca el matasuegras y tira un cohete!"
+  ]
+ },
+ "18": {
+  "nombre": "Dieciocho",
+  "rimas": [
+   "Nos comemos otro bizcocho.",
+   "¡Mayor de edad, y con más cuento que Pinocho!"
+  ]
+ },
+ "19": {
+  "nombre": "Diecinueve",
+  "rimas": [
+   "¡Aquí todo el mundo se mueve!",
+   "¡El abuelo no baila, pero se conmueve!"
+  ]
+ },
+ "20": {
+  "nombre": "Veinte",
+  "rimas": [
+   "¡Salud a toda la gente!",
+   "¡Un aplauso para el más valiente!"
+  ]
+ },
+ "21": {
+  "nombre": "Veintiuno",
+  "rimas": [
+   "¡Vamos que ya nos queda uno!",
+   "¡Pausa para el desayuno!"
+  ]
+ },
+ "22": {
+  "nombre": "Veintidós",
+  "rimas": [
+   "Los dos patitos van de dos en dos.",
+   "¡Los dos patitos! ¡Cua, cua!"
+  ]
+ },
+ "23": {
+  "nombre": "Veintitrés",
+  "rimas": [
+   "¡A tachar el cartón otra vez!",
+   "Mi vecino canta en la ducha, ¡y en francés!"
+  ]
+ },
+ "24": {
+  "nombre": "Veinticuatro",
+  "rimas": [
+   "Nos vamos todos al teatro.",
+   "¡Nochebuena! Hoy cena hasta el gato."
+  ]
+ },
+ "25": {
+  "nombre": "Veinticinco",
+  "rimas": [
+   "La Navidad en un brinco.",
+   "¡Navidad! De turrones ya llevo cinco."
+  ]
+ },
+ "26": {
+  "nombre": "Veintiséis",
+  "rimas": [
+   "¡A ver quién gana, ya veréis!",
+   "¡Comed más turrón, que no engordaréis!"
+  ]
+ },
+ "27": {
+  "nombre": "Veintisiete",
+  "rimas": [
+   "¡Qué buen banquete!",
+   "¡El perro se ha comido el filete!"
+  ]
+ },
+ "28": {
+  "nombre": "Veintiocho",
+  "rimas": [
+   "Se acaba el bizcocho.",
+   "¡Inocente, inocente! Te la ha colado Pinocho."
+  ]
+ },
+ "29": {
+  "nombre": "Veintinueve",
+  "rimas": [
+   "El cartón se te remueve.",
+   "¡Febrero, si es bisiesto, se atreve!"
+  ]
+ },
+ "30": {
+  "nombre": "Treinta",
+  "rimas": [
+   "¡Mira qué bien se sienta!",
+   "¡Se acaba el mes, y la cartera lo lamenta!"
+  ]
+ },
+ "31": {
+  "nombre": "Treinta y uno",
+  "rimas": [
+   "Desayuno de campeón, como ninguno.",
+   "¡Nochevieja! Las uvas, de uno en uno."
+  ]
+ },
+ "32": {
+  "nombre": "Treinta y dos",
+  "rimas": [
+   "¡Canta bingo por favor!",
+   "Los dientes de la boca, ¡y al abuelo le quedan dos!"
+  ]
+ },
+ "33": {
+  "nombre": "Treinta y tres",
+  "rimas": [
+   "La edad de Cristo otra vez.",
+   "Dijo el médico: respire, y dígalo otra vez."
+  ]
+ },
+ "34": {
+  "nombre": "Treinta y cuatro",
+  "rimas": [
+   "¡Miau, dijo el gato!",
+   "¡Que alguien me traiga otro plato!"
+  ]
+ },
+ "35": {
+  "nombre": "Treinta y cinco",
+  "rimas": [
+   "¡Pega un buen brinco!",
+   "¡Del sofá me levanto de un brinco!"
+  ]
+ },
+ "36": {
+  "nombre": "Treinta y seis",
+  "rimas": [
+   "Si no lo cantáis, perdéis.",
+   "¡Si hacéis trampas, lo pagaréis!"
+  ]
+ },
+ "37": {
+  "nombre": "Treinta y siete",
+  "rimas": [
+   "¡Coge el billete!",
+   "Si tienes fiebre, ¡a la cama como un cohete!"
+  ]
+ },
+ "38": {
+  "nombre": "Treinta y ocho",
+  "rimas": [
+   "¡Otro trozo de bizcocho!",
+   "¡Mi cuñado come por ocho!"
+  ]
+ },
+ "39": {
+  "nombre": "Treinta y nueve",
+  "rimas": [
+   "¡Aquí nadie se mueve!",
+   "Mi tía los cumple cada año, ¡y a discutirlo nadie se atreve!"
+  ]
+ },
+ "40": {
+  "nombre": "Cuarenta",
+  "rimas": [
+   "¡Cierra la puerta que entra tormenta!",
+   "¡Alí Babá y sus ladrones, que nadie los cuenta!"
+  ]
+ },
+ "41": {
+  "nombre": "Cuarenta y uno",
+  "rimas": [
+   "¡Que no se quede fuera ninguno!",
+   "Tenía dos calcetines, ¡y solo encuentro uno!"
+  ]
+ },
+ "42": {
+  "nombre": "Cuarenta y dos",
+  "rimas": [
+   "¡Qué suerte tenemos los dos!",
+   "Mi número de zapato, ¡y me aprietan los dos!"
+  ]
+ },
+ "43": {
+  "nombre": "Cuarenta y tres",
+  "rimas": [
+   "¡Suerte a la tercera vez!",
+   "¡El mando de la tele se ha perdido otra vez!"
+  ]
+ },
+ "44": {
+  "nombre": "Cuarenta y cuatro",
+  "rimas": [
+   "Dos sillas para el teatro.",
+   "Cuatro y cuatro, ocho: ¡las cuentas del gato!"
+  ]
+ },
+ "45": {
+  "nombre": "Cuarenta y cinco",
+  "rimas": [
+   "¡Llegamos al vino tinto!",
+   "¡Llegamos al brinco!",
+   "¡A esta familia le sobra ahínco!"
+  ]
+ },
+ "46": {
+  "nombre": "Cuarenta y seis",
+  "rimas": [
+   "¡A ver si lo tenéis!",
+   "¡Guardad el móvil, que os distraéis!"
+  ]
+ },
+ "47": {
+  "nombre": "Cuarenta y siete",
+  "rimas": [
+   "¡Que suene el clarinete!",
+   "¡El abuelo se ha dormido en el taburete!"
+  ]
+ },
+ "48": {
+  "nombre": "Cuarenta y ocho",
+  "rimas": [
+   "¡Ya no queda ni un bizcocho!",
+   "¡Hoy estoy un poquito pocho!"
+  ]
+ },
+ "49": {
+  "nombre": "Cuarenta y nueve",
+  "rimas": [
+   "¡A ver a quién le llueve!",
+   "A un paso de los cincuenta, ¡y todavía se mueve!"
+  ]
+ },
+ "50": {
+  "nombre": "Cincuenta",
+  "rimas": [
+   "¡Que nadie se duerma!",
+   "¡Medio siglo, y nadie lo aparenta!"
+  ]
+ },
+ "51": {
+  "nombre": "Cincuenta y uno",
+  "rimas": [
+   "¡Hoy no gana ninguno!",
+   "De los polvorones, ¡ya no queda ninguno!"
+  ]
+ },
+ "52": {
+  "nombre": "Cincuenta y dos",
+  "rimas": [
+   "¡Casi tengo línea, por Dios!",
+   "Las semanas del año, ¡y de vacaciones, dos!"
+  ]
+ },
+ "53": {
+  "nombre": "Cincuenta y tres",
+  "rimas": [
+   "El que no tache, que empiece otra vez.",
+   "¡Al que se despiste, cosquillas en los pies!"
+  ]
+ },
+ "54": {
+  "nombre": "Cincuenta y cuatro",
+  "rimas": [
+   "¡Vaya aparato!",
+   "El que no lo tenga, ¡que pele patatas un rato!"
+  ]
+ },
+ "55": {
+  "nombre": "Cincuenta y cinco",
+  "rimas": [
+   "Dos patos dando un brinco.",
+   "¡Doble de choca esos cinco!"
+  ]
+ },
+ "56": {
+  "nombre": "Cincuenta y seis",
+  "rimas": [
+   "¡Vaya cara que ponéis!",
+   "¡Poned buena cara, aunque no ganéis!"
+  ]
+ },
+ "57": {
+  "nombre": "Cincuenta y siete",
+  "rimas": [
+   "¡Me voy en cohete!",
+   "¡Patatas para todos, y un filete!"
+  ]
+ },
+ "58": {
+  "nombre": "Cincuenta y ocho",
+  "rimas": [
+   "¡Me gusta el ocho!",
+   "¡Los niños a la cama, que son más de las ocho!"
+  ]
+ },
+ "59": {
+  "nombre": "Cincuenta y nueve",
+  "rimas": [
+   "¡Cuidado que el agua llueve!",
+   "¡Un segundo más, y el minuto se mueve!"
+  ]
+ },
+ "60": {
+  "nombre": "Sesenta",
+  "rimas": [
+   "¡La vecina que no se entera!",
+   "¡Un minuto entero, para quien lo cuenta!"
+  ]
+ },
+ "61": {
+  "nombre": "Sesenta y uno",
+  "rimas": [
+   "¡A la cama sin ninguno!",
+   "Despacito y con buena letra, ¡de uno en uno!"
+  ]
+ },
+ "62": {
+  "nombre": "Sesenta y dos",
+  "rimas": [
+   "¡Oído cocina, por favor!",
+   "El que hable mientras canto, ¡paga por dos!"
+  ]
+ },
+ "63": {
+  "nombre": "Sesenta y tres",
+  "rimas": [
+   "¡Gira el cartón del revés!",
+   "La suegra viene a cenar, ¡y se queda un mes!"
+  ]
+ },
+ "64": {
+  "nombre": "Sesenta y cuatro",
+  "rimas": [
+   "¡Vaya rato!",
+   "Las casillas del ajedrez, ¡jaque mate en un rato!"
+  ]
+ },
+ "65": {
+  "nombre": "Sesenta y cinco",
+  "rimas": [
+   "¡Un pequeño brinco!",
+   "¡Jubilación! Del trabajo me voy de un brinco."
+  ]
+ },
+ "66": {
+  "nombre": "Sesenta y seis",
+  "rimas": [
+   "¡Las dos sillas, mirad bien!",
+   "La ruta sesenta y seis, ¿en moto o cómo queréis?"
+  ]
+ },
+ "67": {
+  "nombre": "Sesenta y siete",
+  "rimas": [
+   "¡Cuidado con el jinete!",
+   "¡Cantad más alto, pero no en falsete!"
+  ]
+ },
+ "68": {
+  "nombre": "Sesenta y ocho",
+  "rimas": [
+   "¡Se lo come todo el pinocho!",
+   "¡Paz, amor, y flores en el pelo mocho!"
+  ]
+ },
+ "69": {
+  "nombre": "Sesenta y nueve",
+  "rimas": [
+   "El que se ría, ¡se mueve!",
+   "Dale la vuelta al cartón, ¡y el número ni se mueve!"
+  ]
+ },
+ "70": {
+  "nombre": "Setenta",
+  "rimas": [
+   "¡Aquí nadie se lamenta!",
+   "¡La abuela sale a bailar, y la pista calienta!"
+  ]
+ },
+ "71": {
+  "nombre": "Setenta y uno",
+  "rimas": [
+   "¡No me falta ni uno!",
+   "¡Silencio en la sala, que no hable ninguno!"
+  ]
+ },
+ "72": {
+  "nombre": "Setenta y dos",
+  "rimas": [
+   "¡A ver si cantamos los dos!",
+   "El que ronque en la mesa, ¡friega por dos!"
+  ]
+ },
+ "73": {
+  "nombre": "Setenta y tres",
+  "rimas": [
+   "¡Ya falta poco para el final, ves!",
+   "¡La abuela ha hecho croquetas para todo un mes!"
+  ]
+ },
+ "74": {
+  "nombre": "Setenta y cuatro",
+  "rimas": [
+   "¡Qué buen retrato!",
+   "¡Que alguien baje la basura, aunque sea el gato!"
+  ]
+ },
+ "75": {
+  "nombre": "Setenta y cinco",
+  "rimas": [
+   "¡A cantar con mucho ahínco!",
+   "Tres cuartos de siglo, ¡y aún pega un brinco!"
+  ]
+ },
+ "76": {
+  "nombre": "Setenta y seis",
+  "rimas": [
+   "¡Casi lo tenéis!",
+   "¡Abrid bien las orejas, que no me entendéis!"
+  ]
+ },
+ "77": {
+  "nombre": "Setenta y siete",
+  "rimas": [
+   "¡Las dos banderitas en el paquete!",
+   "¡Las dos hachas! Cuidado con el flequillo y el copete."
+  ]
+ },
+ "78": {
+  "nombre": "Setenta y ocho",
+  "rimas": [
+   "¡Vuelta a la mesa del bizcocho!",
+   "Como los discos del abuelo, ¡y el tocadiscos pocho!"
+  ]
+ },
+ "79": {
+  "nombre": "Setenta y nueve",
+  "rimas": [
+   "¡Un abrazo a quien se atreve!",
+   "Una más y hay fiesta, ¡aunque truene o nieve!"
+  ]
+ },
+ "80": {
+  "nombre": "Ochenta",
+  "rimas": [
+   "¡La fiesta no se ausenta!",
+   "La vuelta al mundo en ochenta días, ¡vete echando la cuenta!"
+  ]
+ },
+ "81": {
+  "nombre": "Ochenta y uno",
+  "rimas": [
+   "¡No nos falta ninguno!",
+   "Suerte para todos, ¡y el premio para uno!"
+  ]
+ },
+ "82": {
+  "nombre": "Ochenta y dos",
+  "rimas": [
+   "¡A cantar todos en dos!",
+   "Naranjito nos saluda, ¡con la mano y con la voz!"
+  ]
+ },
+ "83": {
+  "nombre": "Ochenta y tres",
+  "rimas": [
+   "¡Vamos allá otra vez!",
+   "¡Quien se haya dormido, que despierte de una vez!"
+  ]
+ },
+ "84": {
+  "nombre": "Ochenta y cuatro",
+  "rimas": [
+   "¡Aplausos para el teatro!",
+   "El que cante el último, ¡friega el plato!"
+  ]
+ },
+ "85": {
+  "nombre": "Ochenta y cinco",
+  "rimas": [
+   "¡El último brinco!",
+   "¡Regreso al futuro! Al pasado, de un brinco."
+  ]
+ },
+ "86": {
+  "nombre": "Ochenta y seis",
+  "rimas": [
+   "¡Ya casi lo veis!",
+   "¡Queda poquito, no os despistéis!"
+  ]
+ },
+ "87": {
+  "nombre": "Ochenta y siete",
+  "rimas": [
+   "¡Saca el billete!",
+   "¡Ya huele a bingo, y huele de rechupete!"
+  ]
+ },
+ "88": {
+  "nombre": "Ochenta y ocho",
+  "rimas": [
+   "¡Las dos gordas!",
+   "¡Las dos calabazas!",
+   "Los dos muñecos de nieve, ¡uno gordo y otro pocho!"
+  ]
+ },
+ "89": {
+  "nombre": "Ochenta y nueve",
+  "rimas": [
+   "¡El que no gane, que no se subleve!",
+   "El abuelo está al caer, ¡que nadie lo releve!"
+  ]
+ },
+ "90": {
+  "nombre": "Noventa",
+  "rimas": [
+   "¡El abuelo, que ya se nos presenta!",
+   "¡El abuelo! Y sin gafas todavía lo cuenta."
+  ]
+ }
+}

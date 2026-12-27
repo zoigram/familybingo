@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cartones · Bingo familiar</title>
+<meta name="theme-color" content="#0a2f35">
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="dia">
+<main id="entrada" class="portada" hidden>
+  <h1>Partida <span id="e-codigo"></span></h1>
+  <form id="unirse" class="panel">
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" name="nombre" maxlength="16" autocomplete="given-name" required>
+    <fieldset class="cuantos"><legend>¿Cuántos cartones quieres?</legend></fieldset>
+    <button class="boton principal">Entrar a jugar</button>
+  </form>
+  <a class="boton menor" href="/">Usar otro código</a>
+</main>
+
+<div id="mesa" class="mesa" hidden>
+  <header class="mesa-barra">
+    <div id="ultimas" class="ultimas" aria-label="Últimas bolas"></div>
+    <div class="mesa-datos"><b id="yo"></b><span id="datos"></span></div>
+  </header>
+  <main id="cartones" class="cartones"></main>
+  <footer class="mesa-pie">
+    <div id="previa" class="previa">
+      <p id="mensaje"></p>
+      <div id="cambiar" class="cambiar">
+        <fieldset class="cuantos"><legend>Cartones</legend></fieldset>
+        <button id="otros" class="boton menor">Dame otros números</button>
+      </div>
+    </div>
+    <div id="cantos" class="cantos">
+      <button id="linea" class="boton canto linea">¡Línea!</button>
+      <button id="bingo" class="boton canto bingo">¡Bingo!</button>
+    </div>
+  </footer>
+</div>
+<div id="cartel" class="cartel" hidden></div>
+<script type="module" src="/js/jugador.js"></script>
+</body>
+</html>

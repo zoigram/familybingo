@@ -1,0 +1,20 @@
+services:
+  bingo:
+    build: .
+    container_name: bingo
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://bingo.zoidev.com
+    volumes:
+      - datos:/data
+    networks:
+      - pangolin
+
+volumes:
+  datos:
+
+networks:
+  # La red de Docker donde ya está Pangolin (o Newt). Cambia el nombre en .env si es otro.
+  pangolin:
+    external: true
+    name: ${RED_PANGOLIN:-pangolin}

@@ -1,0 +1,327 @@
+import { conectar } from './red.js';
+import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
+import { Voz } from './voz.js';
+
+const PAUSA = { lenta: 5000, normal: 2800, rapida: 1000 };
+const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'seguimos', 'para-bingo', 'fin'];
+
+const rimas = await (await fetch('/rimas.json')).json();
+const voz = new Voz();
+let sala = null;
+let activo = false; // el navegador ya deja sonar y esta pantalla dirige la partida
+let pausado = false;
+let cantadas = 0; // bolas ya cantadas del todo
+
+if (new URLSearchParams(location.search).has('nueva')) {
+  guardar('maestro', null);
+  history.replaceState(null, '', '/maestro');
+}
+
+const red = conectar({
+  saludo() {
+    const mia = leer('maestro');
+    return mia ? { t: 'maestro', ...mia } : { t: 'crear', config: leer('ajustes') ?? {} };
+  },
+  mensaje(m) {
+    if (m.t === 'creada') guardar('maestro', { codigo: m.codigo, token: m.token });
+    if (m.t === 'error') {
+      aviso(m.texto);
+      if (m.fuera) {
+        guardar('maestro', null);
+        setTimeout(() => { location.href = '/'; }, 2500);
+      }
+    }
+    if (m.t === 'estado') recibir(m.sala);
+  },
+});
+
+/* ---------- Director: canta, espera, pide bola y anuncia comprobaciones ---------- */
+
+let avisos = [];
+const cambio = () => new Promise((r) => { avisos.push(r); });
+const dormir = (ms) => Promise.race([new Promise((r) => { setTimeout(r, ms); }), cambio()]);
+function despertar() {
+  voz.callar();
+  const antes = avisos;
+  avisos = [];
+  antes.forEach((r) => r());
+}
+/** Lo que, si cambia, obliga al director a dejar lo que esté haciendo. */
+const momento = (s) => [s?.partida, s?.estado, s?.comprobacion?.tipo, s?.bolas.length].join();
+
+const decir = (...claves) => voz.decir(sala.config.voz, ...claves);
+
+async function dirigir() {
+  let finDicho = 0;
+  for (;;) {
+    if (!activo || pausado && sala.estado === 'jugando') await cambio();
+    else if (sala.estado === 'comprobando') await anunciar();
+    else if (sala.estado !== 'jugando') await cambio();
+    else if (cantadas < sala.bolas.length) await cantarBola();
+    else if (sala.bolas.length === 90) {
+      if (finDicho !== sala.partida && await decir('f-fin')) finDicho = sala.partida;
+      else await cambio();
+    } else if (sala.bolas.length === 0) {
+      if (await decir('f-inicio')) await pedirBola();
+    } else {
+      const antes = momento(sala);
+      await dormir(PAUSA[sala.config.velocidad]);
+      if (!pausado && momento(sala) === antes) await pedirBola();
+    }
+  }
+}
+
+async function pedirBola() {
+  red.di({ t: 'bola', tras: sala.bolas.length });
+  await dormir(3000);
+}
+
+async function cantarBola() {
+  const total = sala.bolas.length;
+  const n = sala.bolas[total - 1];
+  const { rimas: modo } = sala.config;
+  const claves = [`c${n}`];
+  $('#rima').textContent = '';
+  if (modo === 'siempre' || modo === 'aveces' && Math.random() < 0.4) {
+    const i = Math.floor(Math.random() * rimas[n].rimas.length);
+    claves.push(`r${n}-${i}`);
+    $('#rima').textContent = rimas[n].rimas[i];
+  }
+  if (await decir(...claves)) cantadas = total;
+}
+
+async function anunciar() {
+  const { tipo, resultados } = sala.comprobacion;
+  const vigente = () => activo && sala.estado === 'comprobando' && sala.comprobacion.tipo === tipo;
+  pintarCartel(h('h2', {}, tipo === 'linea' ? '¡Han cantado línea!' : '¡Han cantado bingo!'),
+    h('p', { className: 'cartel-nombre' }, lista(resultados.map((r) => r.nombre))));
+  if (!await decir(`f-${tipo}`)) return;
+  // Mientras se comprueba puede cantar alguien más: la lista crece.
+  for (let i = 0; i < sala.comprobacion.resultados.length; i++) {
+    const r = sala.comprobacion.resultados[i];
+    const celdas = pintarComprobacion(tipo, r);
+    if (tipo === 'linea') {
+      for (const n of r.filas[r.fila].filter(Boolean)) {
+        celdas.get(n).classList.add('mirada');
+        if (!await decir(`n${n}`)) return;
+      }
+    } else {
+      for (const celda of celdas.values()) {
+        celda.classList.add('mirada');
+        await new Promise((ok) => { setTimeout(ok, 130); });
+      }
+    }
+    if (!vigente()) return;
+    $('.cartel').classList.add(r.ok ? 'bien' : 'mal');
+    $('#veredicto').textContent = r.ok ? '¡Correcto!' : `No es correcto: ${r.faltan === 1 ? 'falta 1 número' : `faltan ${r.faltan} números`}`;
+    if (!await decir(`f-${tipo}-${r.ok ? 'si' : 'no'}`)) return;
+    await new Promise((ok) => { setTimeout(ok, 900); });
+    if (!vigente()) return;
+  }
+  const hayPremio = sala.comprobacion.resultados.some((r) => r.ok);
+  if (!(tipo === 'bingo' && hayPremio)) {
+    if (!await decir(tipo === 'linea' && hayPremio ? 'f-para-bingo' : 'f-seguimos')) return;
+  }
+  red.di({ t: 'seguir', tipo });
+  await dormir(3000);
+}
+
+/* ---------- Pantalla ---------- */
+
+function pintarCartel(...contenido) {
+  const c = $('#cartel');
+  c.className = 'cartel';
+  c.replaceChildren(h('div', { className: 'cartel-caja' }, ...contenido));
+  c.hidden = false;
+}
+
+function pintarComprobacion(tipo, r) {
+  const salidas = new Set(sala.bolas);
+  const celdas = new Map();
+  const tabla = h('div', { className: 'carton mini', style: '--tinta:#0d6e74' }, ...r.filas.flatMap((fila, f) => fila.map((n) => {
+    if (!n) return h('span', { className: 'hueco' });
+    const e = h('span', { className: `num ${salidas.has(n) ? 'si' : 'no'}` }, String(n));
+    if (tipo === 'bingo' || f === r.fila) celdas.set(n, e);
+    else e.classList.add('aparte');
+    return e;
+  })));
+  pintarCartel(h('h2', {}, `${tipo === 'linea' ? 'Línea' : 'Bingo'} de ${r.nombre}`), tabla,
+    h('p', { id: 'veredicto', role: 'status' }, 'Comprobando…'));
+  return celdas;
+}
+
+function pintarFinal() {
+  const { ganadores: g } = sala;
+  const papelillos = g.bingo && h('div', { className: 'papelillos', 'aria-hidden': 'true' },
+    ...Array.from({ length: 60 }, (_, i) => h('i', { style: `--x:${Math.random() * 100}vw;--t:${2.5 + Math.random() * 3}s;--r:${-Math.random() * 4}s;--c:var(--b${i % 9})` })));
+  pintarCartel(
+    papelillos,
+    h('h2', { className: 'grito' }, g.bingo ? '¡Bingo!' : 'Partida terminada'),
+    g.bingo && h('p', { className: 'cartel-nombre' }, lista(g.bingo)),
+    h('p', {}, g.linea ? `Línea: ${lista(g.linea)}` : 'Nadie ha cantado línea'),
+    h('p', {}, `Bote de la partida: ${euros(sala.bote)}`),
+    h('button', { className: 'boton principal enorme', onclick: () => red.di({ t: 'nueva' }) }, 'Preparar otra partida'),
+    h('button', { className: 'boton menor', onclick: abrirAjustes }, 'Ver cuentas'),
+  );
+}
+
+function pintarReanudar() {
+  pintarCartel(
+    h('h2', {}, 'Partida en marcha'),
+    h('p', {}, 'El navegador necesita un toque para volver a dar voz al bingo.'),
+    h('button', {
+      className: 'boton principal enorme',
+      onclick: async () => {
+        await activar();
+        $('#cartel').hidden = true;
+        despertar();
+      },
+    }, 'Continuar'),
+  );
+}
+
+async function activar() {
+  await voz.desbloquear();
+  activo = true;
+}
+
+function pintarBola(animar) {
+  const n = sala.bolas.at(-1);
+  $('#bola').replaceChildren(n ? bola(n, animar ? 'cae' : '') : h('p', { className: 'preparados' }, '¡Cartones listos!'));
+  $('#ultimas').replaceChildren(...sala.bolas.slice(-5, -1).reverse().map((x) => bola(x)));
+}
+
+$('#tablero').append(...Array.from({ length: 90 }, (_, i) => h('span', { 'data-n': i + 1 }, String(i + 1))));
+
+function pintarBoton() {
+  $('#pausa').textContent = pausado ? 'Seguir cantando' : 'Pausar';
+  document.body.classList.toggle('en-pausa', pausado);
+}
+
+let vozCargada;
+function precargar() {
+  if (vozCargada === sala.config.voz) return;
+  vozCargada = sala.config.voz;
+  const claves = FRASES.map((f) => `f-${f}`);
+  for (const n of Object.keys(rimas)) claves.push(`c${n}`, `n${n}`, ...rimas[n].rimas.map((_, i) => `r${n}-${i}`));
+  voz.precargar(vozCargada, claves);
+}
+
+function recibir(nueva) {
+  const antes = sala;
+  sala = nueva;
+  if (!antes) {
+    cantadas = Math.max(0, sala.bolas.length - 1); // al recargar, repite la última
+    $('#qr').src = `/api/qr/${sala.codigo}.svg`;
+    $('#direccion').textContent = location.host;
+    $('#codigo').textContent = `${sala.codigo.slice(0, 3)} ${sala.codigo.slice(3)}`;
+    $('#j-codigo').textContent = sala.codigo;
+    ponerAjustes($('#hueco-ajustes'));
+    dirigir();
+  }
+  if (antes && antes.partida !== sala.partida) cantadas = 0;
+  guardar('ajustes', sala.config);
+  precargar();
+
+  const enJuego = sala.estado === 'jugando' || sala.estado === 'comprobando';
+  const espera = sala.estado === 'espera';
+  $('#espera').hidden = !espera;
+  $('#juego').hidden = espera;
+  if (espera && antes && antes.estado !== 'espera') { pausado = false; ponerAjustes($('#hueco-ajustes')); }
+
+  const cartones = sala.jugadores.reduce((t, j) => t + j.cartones, 0);
+  $('#cuenta').textContent = sala.jugadores.length ? `(${sala.jugadores.length})` : '';
+  $('#jugadores').replaceChildren(...sala.jugadores.length ? sala.jugadores.map((j) => h('li', { className: j.conectado ? '' : 'ausente' },
+    h('b', {}, j.nombre), h('span', {}, `${j.cartones} ${j.cartones === 1 ? 'cartón' : 'cartones'}${j.conectado ? '' : ', sin conexión'}`),
+    h('button', { className: 'quitar', type: 'button', 'aria-label': `Quitar a ${j.nombre}`, onclick: () => red.di({ t: 'quitar', id: j.id }) }, '×'),
+  )) : [h('li', { className: 'nadie' }, 'Aquí irán apareciendo al escanear el código.')]);
+  $('#empezar').disabled = !cartones;
+  $('#empezar').textContent = cartones ? `Empezar con ${cartones} ${cartones === 1 ? 'cartón' : 'cartones'} · ${euros(cartones * sala.config.precio)}` : 'Esperando jugadores';
+
+  $('#j-partida').textContent = sala.partida;
+  $('#j-bote').textContent = euros(sala.bote);
+  $('#j-linea').textContent = sala.ganadores.linea ? `· Línea: ${lista(sala.ganadores.linea)}` : '';
+  $('#salidas').textContent = sala.bolas.length;
+  const salidas = new Set(sala.bolas);
+  for (const e of $('#tablero').children) e.classList.toggle('salida', salidas.has(Number(e.dataset.n)));
+  if (!antes || antes.bolas.length !== sala.bolas.length || antes.partida !== sala.partida) {
+    pintarBola(Boolean(antes) && sala.bolas.length > antes.bolas.length);
+    if (!sala.bolas.length) $('#rima').textContent = '';
+  }
+  pintarCuentas();
+  pintarBoton();
+
+  const otroMomento = momento(antes) !== momento(sala);
+  if (enJuego && !activo) pintarReanudar();
+  else if (sala.estado === 'terminada') { if (otroMomento) pintarFinal(); } else if (sala.estado !== 'comprobando') $('#cartel').hidden = true;
+  if (otroMomento) despertar();
+}
+
+/* ---------- Ajustes y cuentas ---------- */
+
+const plantilla = $('#plantilla-ajustes').content.cloneNode(true);
+const panel = h('div', { className: 'ajustes-y-cuentas' }, plantilla);
+const formulario = $('#ajustes', panel);
+
+function ponerAjustes(donde) {
+  donde.append(panel);
+  const c = sala.config;
+  formulario.precio.value = (c.precio / 100).toFixed(2);
+  formulario.precio.disabled = sala.estado === 'jugando' || sala.estado === 'comprobando';
+  formulario.voz.value = c.voz;
+  formulario.velocidad.value = c.velocidad;
+  formulario.rimas.value = c.rimas;
+}
+
+formulario.addEventListener('submit', (e) => e.preventDefault());
+formulario.addEventListener('input', () => {
+  const precio = Math.round(Number(String(formulario.precio.value).replace(',', '.')) * 100);
+  red.di({ t: 'configurar', config: { precio, voz: formulario.voz.value, velocidad: formulario.velocidad.value, rimas: formulario.rimas.value } });
+});
+$('#probar', panel).addEventListener('click', async () => {
+  await voz.desbloquear();
+  if (sala.estado === 'jugando' && !pausado) { pausado = true; despertar(); pintarBoton(); }
+  voz.decir(formulario.voz.value, 'f-prueba', 'c22', 'r22-1');
+});
+
+function pintarCuentas() {
+  const filas = [...sala.jugadores].sort((a, b) => b.gastado - a.gastado);
+  $('#cuentas', panel).replaceChildren(
+    h('h2', {}, 'Cuentas'),
+    h('p', { className: 'total' }, 'Total de hoy ', h('b', {}, euros(sala.recaudado))),
+    ...(sala.recaudado ? [h('ul', {}, ...filas.map((j) => h('li', {}, j.nombre, h('b', {}, euros(j.gastado)))))] : []),
+    ...(sala.historial.length ? [h('h3', {}, 'Partidas'), h('ul', {}, ...sala.historial.map((p) => h('li', {},
+      `${p.partida}. ${p.bingo ? `Bingo: ${lista(p.bingo)}` : 'Sin bingo'}${p.linea ? ` · Línea: ${lista(p.linea)}` : ''}`, h('b', {}, euros(p.bote)))))] : []),
+  );
+}
+
+function abrirAjustes() {
+  ponerAjustes($('#hueco-dialogo'));
+  $('#terminar').hidden = sala.estado !== 'jugando';
+  $('#dialogo').showModal();
+}
+$('#abrir-ajustes').addEventListener('click', abrirAjustes);
+$('#cerrar').addEventListener('click', () => $('#dialogo').close());
+$('#terminar').addEventListener('click', () => {
+  if (!confirm('¿Terminar la partida sin bingo?')) return;
+  red.di({ t: 'terminar' });
+  $('#dialogo').close();
+});
+
+$('#empezar').addEventListener('click', async () => {
+  pausado = false;
+  await activar();
+  red.di({ t: 'empezar' });
+});
+function alternarPausa() {
+  pausado = !pausado;
+  pintarBoton();
+  despertar();
+}
+$('#pausa').addEventListener('click', alternarPausa);
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || sala?.estado !== 'jugando' || !activo || e.target.closest('button,input,select,dialog')) return;
+  e.preventDefault();
+  alternarPausa();
+});
+pantallaDespierta();

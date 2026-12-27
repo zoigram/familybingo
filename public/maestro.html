@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maestro · Bingo familiar</title>
+<meta name="theme-color" content="#0a2f35">
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="noche">
+<section id="espera" class="espera" hidden>
+  <div class="invitar">
+    <h1>Únete a la partida</h1>
+    <img id="qr" class="qr" alt="Código QR para unirse a la partida">
+    <p>o entra en <b id="direccion"></b> con el código</p>
+    <p id="codigo" class="codigo-grande"></p>
+  </div>
+  <div class="preparar">
+    <div class="panel">
+      <h2>Jugadores <span id="cuenta"></span></h2>
+      <ul id="jugadores" class="jugadores"></ul>
+    </div>
+    <div class="panel" id="hueco-ajustes"></div>
+    <button id="empezar" class="boton principal enorme">Empezar</button>
+  </div>
+</section>
+
+<section id="juego" class="juego" hidden>
+  <header class="barra">
+    <span>Partida <b id="j-partida"></b></span>
+    <span>Bote <b id="j-bote"></b></span>
+    <span>Código <b id="j-codigo"></b></span>
+    <button id="abrir-ajustes" class="boton menor">Ajustes y cuentas</button>
+  </header>
+  <div class="actual">
+    <div id="bola" class="escenario"></div>
+    <p id="rima" class="rima" aria-live="polite"></p>
+    <h2 class="rotulo">Últimas 4 bolas</h2>
+    <div id="ultimas" class="ultimas"></div>
+    <button id="pausa" class="boton principal"></button>
+  </div>
+  <div class="tablero-caja">
+    <div id="tablero" class="tablero"></div>
+    <p class="salidas"><b id="salidas">0</b> de 90 bolas <span id="j-linea"></span></p>
+  </div>
+</section>
+
+<div id="cartel" class="cartel" hidden></div>
+
+<dialog id="dialogo" class="panel">
+  <div id="hueco-dialogo"></div>
+  <button id="terminar" class="boton menor">Terminar esta partida</button>
+  <button id="cerrar" class="boton principal">Listo</button>
+</dialog>
+
+<template id="plantilla-ajustes">
+  <form id="ajustes" class="ajustes">
+    <h2>Ajustes</h2>
+    <label>Precio por cartón (€)<input name="precio" type="number" inputmode="decimal" min="0" max="1000" step="0.05"></label>
+    <label>Voz
+      <span class="junto">
+        <select name="voz">
+          <option value="carmen">Carmen (España)</option>
+          <option value="paco">Paco (España)</option>
+          <option value="lupita">Lupita (México)</option>
+          <option value="dora">Dora</option>
+          <option value="abuelo">El abuelo</option>
+        </select>
+        <button type="button" id="probar" class="boton menor">Escuchar</button>
+      </span>
+    </label>
+    <fieldset><legend>Velocidad</legend>
+      <label><input type="radio" name="velocidad" value="lenta"><span>Lenta</span></label>
+      <label><input type="radio" name="velocidad" value="normal"><span>Normal</span></label>
+      <label><input type="radio" name="velocidad" value="rapida"><span>Rápida</span></label>
+    </fieldset>
+    <fieldset><legend>Rimas</legend>
+      <label><input type="radio" name="rimas" value="no"><span>No</span></label>
+      <label><input type="radio" name="rimas" value="aveces"><span>A veces</span></label>
+      <label><input type="radio" name="rimas" value="siempre"><span>Siempre</span></label>
+    </fieldset>
+  </form>
+  <section id="cuentas" class="cuentas"></section>
+</template>
+<script type="module" src="/js/maestro.js"></script>
+</body>
+</html>

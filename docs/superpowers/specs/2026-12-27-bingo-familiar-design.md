@@ -1,0 +1,28 @@
+# Bingo familiar: diseño
+
+**Para qué:** jugar al bingo de 90 bolas en reuniones familiares, en la misma sala, en bingo.zoidev.com. Sin registro: quien entra, juega.
+**No es:** dinero real, pagos ni reparto de premios; solo lleva las cuentas.
+
+## Enfoques
+- Voces: (A) pregrabadas con un motor libre, iguales en todas partes; (B) las del dispositivo, variables. **Elegida A.**
+- Reglas: en el servidor (elegido: nadie puede falsear un bingo) o en el maestro (más simple, pero se pierde todo si se cierra).
+
+## Decidido con el usuario
+- El maestro crea la sala; los demás entran con QR o código de 6 cifras y ponen su nombre.
+- Rimas activables y desactivables: No / A veces / Siempre. Se graban las suyas y otras 90 nuevas.
+- 45 y 88 traen dos variantes: se graban ambas.
+- Velocidad lenta, normal o rápida; se puede pausar.
+- De 1 a 6 cartones por jugador, cambiables entre partidas; vertical y apaisado; se tacha a mano.
+- Línea/bingo: para el canto, comprueba con las bolas salidas (no con lo tachado) y lo dice la voz del maestro. Una línea por partida; el bingo la termina.
+- Bote = cartones x precio. Acumulado por jugador y total de la noche.
+- Recargar la página conserva cartones y sala. Varias salas a la vez.
+
+## Decisiones de construcción
+- Node 22 + express + ws + qrcode; páginas sin framework ni compilación; un contenedor y un volumen (JSON), sin base de datos.
+- El maestro marca el ritmo: pide la bola siguiente al acabar el audio y la pausa. Si se apaga, la partida espera.
+- Quien entra a mitad de partida juega desde la siguiente. Se cobra al empezar cada partida. Importes en céntimos.
+- Si varios cantan mientras se comprueba, se comprueban todos y pueden compartir premio. Un bingo cantado durante una línea espera su turno.
+- Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
+- Si el canto corta la voz de una bola, esa bola se repite al seguir.
+- Los números se cantan enteros y por cifras ("Sesenta y seis. Seis, seis") para no confundir 60 y 70.
+- Las salas caducan tras 12 h sin actividad.
