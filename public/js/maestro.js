@@ -3,7 +3,7 @@ import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
 import { Voz } from './voz.js';
 
-const PAUSA = { lenta: 3300, normal: 1300, rapida: 500 }; // desde que calla la voz
+const PAUSA = { lenta: 3300, normal: 1300, rapida: 800 }; // desde que calla la voz
 const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'fin'];
 const LISTAS = { familiar: ['r'], picante: ['p'], todas: ['r', 'p'] };
 
@@ -89,9 +89,10 @@ async function cantarBola() {
   const total = sala.bolas.length;
   const n = sala.bolas[total - 1];
   const { rimas: modo, tono, velocidad } = sala.config;
-  const claves = [velocidad === 'rapida' ? `n${n}` : `c${n}`];
   $('#rima').textContent = '';
   conRima = modo === 'siempre' || modo === 'aveces' && Math.random() < 0.3;
+  // Las cifras sueltas aclaran el número, pero alargan: con rima o con prisa, sobran.
+  const claves = [conRima || velocidad === 'rapida' ? `n${n}` : `c${n}`];
   if (conRima) {
     const posibles = clavesDeRimas(n).filter(([clave]) => LISTAS[tono].includes(clave[0]));
     const [clave, texto] = posibles[Math.floor(Math.random() * posibles.length)];
