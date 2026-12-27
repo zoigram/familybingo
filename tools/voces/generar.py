@@ -45,9 +45,10 @@ def textos():
     salida = {}
     for numero, datos in json.loads((RAIZ / "rimas.json").read_text()).items():
         nombre = datos["nombre"]
-        salida[f"n{numero}"] = f"{nombre}."
+        suelto = len(numero) == 1  # una palabra tan corta sola no se entiende bien
+        salida[f"n{numero}"] = f"El {nombre.lower()}." if suelto else f"{nombre}."
         cifras = ", ".join(CIFRAS[int(c)] for c in numero)
-        salida[f"c{numero}"] = f"¡{nombre}! {cifras.capitalize()}." if len(numero) > 1 else f"¡{nombre}!"
+        salida[f"c{numero}"] = f"¡El {nombre.lower()}! {nombre}." if suelto else f"¡{nombre}! {cifras.capitalize()}."
         for i, rima in enumerate(datos["rimas"]):
             salida[f"r{numero}-{i}"] = rima
     salida.update({f"f-{clave}": frase for clave, frase in FRASES.items()})
@@ -90,10 +91,23 @@ class Kokoro:
         })[0].reshape(-1)
 
 
+def hablar(habla, clave, texto):
+    """En los números deja una pausa clara: "Veinte. Dos, cero" no debe sonar a veintidós."""
+    if clave[0] != "c":
+        return habla(texto)
+    numero, cifras = texto.split("! ")
+    return np.concatenate([recortar(habla(numero + "!"), habla.hz), np.zeros(int(habla.hz * 0.4), np.float32),
+                           recortar(habla(cifras), habla.hz)])
+
+
+def recortar(audio, hz):
+    fuerte = np.flatnonzero(np.abs(audio) > 0.012 * np.abs(audio).max())
+    return audio[max(0, fuerte[0] - hz // 50): fuerte[-1] + hz // 12]
+
+
 def guardar(audio, hz, destino):
     """Recorta silencios, iguala el volumen y comprime."""
-    fuerte = np.flatnonzero(np.abs(audio) > 0.012 * np.abs(audio).max())
-    audio = audio[max(0, fuerte[0] - hz // 50): fuerte[-1] + hz // 12]
+    audio = recortar(audio, hz)
     ventana = np.sqrt(np.convolve(audio**2, np.ones(hz // 5) / (hz // 5), "same")).max()
     audio = np.tanh(audio * 0.26 / ventana)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(hz), "-ac", "1", "-i", "-",
@@ -111,7 +125,7 @@ def main():
             continue
         habla = {"piper": Piper, "kokoro": Kokoro}[voz["motor"]](modelos, voz)
         with ThreadPoolExecutor(4) as hilos:
-            tareas = [hilos.submit(guardar, habla(texto), habla.hz, carpeta / f"{clave}.mp3")
+            tareas = [hilos.submit(guardar, hablar(habla, clave, texto), habla.hz, carpeta / f"{clave}.mp3")
                       for clave, texto in falta.items()]
             for tarea in tareas:
                 tarea.result()
