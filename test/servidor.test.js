@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import WebSocket from 'ws';
@@ -98,5 +98,19 @@ test('páginas, QR y existencia de sala por http', async () => {
   assert.match(await qr.text(), /<svg/);
   assert.equal((await fetch(`${base}/api/qr/abc.svg`)).status, 404);
   assert.equal((await fetch(`${base}/package.json`)).status, 404);
+  await s.cerrar();
+});
+
+test('la app es instalable: manifiesto, iconos y todo lo que guarda el service worker existen', async () => {
+  const s = await arrancar({ puerto: 0, datos: carpeta() });
+  const base = `http://127.0.0.1:${s.puerto}`;
+  const r = await fetch(`${base}/manifest.webmanifest`);
+  assert.match(r.headers.get('content-type'), /manifest\+json/);
+  const manifiesto = await r.json();
+  const sw = await (await fetch(`${base}/sw.js`)).text();
+  const rutas = [...manifiesto.icons.map((i) => i.src), ...[...sw.matchAll(/'(\/[^']+\.\w+)'/g)].map((m) => m[1]),
+    ...readdirSync(new URL('../public/js', import.meta.url)).map((f) => `/js/${f}`)];
+  for (const ruta of rutas) assert.equal((await fetch(base + ruta)).status, 200, ruta);
+  for (const f of readdirSync(new URL('../public/js', import.meta.url))) assert.ok(sw.includes(`'${f.replace('.js', '')}'`), f);
   await s.cerrar();
 });

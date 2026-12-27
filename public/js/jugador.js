@@ -1,3 +1,4 @@
+import { ofrecerInstalar } from './app.js';
 import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
 
@@ -20,6 +21,7 @@ const red = conectar({
     const token = leer(CLAVE);
     if (token) return { t: 'entrar', codigo, token };
     $('#entrada').hidden = false;
+    ofrecerInstalar();
     return null;
   },
   mensaje(m) {
@@ -121,6 +123,8 @@ function recibir(nueva) {
   const { yo, estado, bolas, ganadores: g, comprobacion } = sala;
   if (!antes) marcas = leer(`marcas:${codigo}`) ?? {};
   $('#entrada').hidden = true;
+  $('#instalar')?.remove();
+  guardar('ultima', codigo);
   $('#mesa').hidden = false;
 
   const jugando = yo.juega && (estado === 'jugando' || estado === 'comprobando');

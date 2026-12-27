@@ -11,32 +11,29 @@ Bingo de 90 bolas para jugar en familia, sin registro. Una pantalla hace de maes
 
 El maestro tiene que seguir abierto: es quien da voz y ritmo. Si se recarga la página, la partida continúa donde estaba. Las salas se borran tras 12 horas sin uso.
 
-## Desplegar en el servidor con Pangolin
+## Instalar como app
 
-Hace falta Docker, y que `bingo.zoidev.com` apunte a tu servidor de Pangolin.
+Es una PWA. En Android y en Chrome o Edge aparece un aviso con el botón **Instalar**. En iPhone y iPad, Apple solo permite hacerlo a mano: **Compartir → Añadir a pantalla de inicio**. En iPhone conviene instalarla antes de unirse a la partida, porque la app no comparte los datos con Safari.
 
-1. Mira cómo se llama la red de Docker en la que está Pangolin (o Newt, si el bingo va en otra máquina):
+## Desplegar con Portainer y Pangolin
 
-   ```sh
-   docker network ls
-   ```
-
-2. Descarga y arranca. Si la red no se llama `pangolin`, apúntala en `.env`:
-
-   ```sh
-   git clone https://github.com/zoigram/familybingo.git && cd familybingo
-   echo "RED_PANGOLIN=nombre_de_la_red" > .env   # solo si es otro nombre
-   docker compose up -d --build
-   ```
-
-3. En el panel de Pangolin crea un recurso público HTTPS:
+1. En Portainer, abre **Networks** y mira cómo se llama la red en la que está Pangolin (o Newt).
+2. **Stacks → Add stack → Git repository**:
+   - Repositorio: `https://github.com/zoigram/familybingo`. Es privado: activa la autenticación con tu usuario y un token de GitHub con permiso de lectura (*Contents: Read*) sobre este repositorio.
+   - Referencia: la rama que quieras desplegar, por ejemplo `refs/heads/main`.
+   - Compose path: `docker-compose.yml`
+   - Variable de entorno `RED_PANGOLIN` con el nombre de la red, solo si no se llama `pangolin`.
+3. **Deploy the stack**. La imagen se construye en el servidor, así que la primera vez tarda algo más. Hace falta Docker normal (*standalone*), no Swarm.
+4. En el panel de Pangolin crea un recurso público HTTPS:
    - Dominio: `bingo.zoidev.com`
    - Destino: método `http`, dirección `bingo`, puerto `3000`
    - **Autenticación: desactiva el SSO de Pangolin.** Viene activado y pediría iniciar sesión a la familia.
 
 No hay que abrir puertos nuevos en Oracle: el bingo solo se ve desde la red de Docker. Los WebSockets van por el mismo dominio.
 
-Para actualizar: `git pull && docker compose up -d --build`. Las partidas abiertas se conservan.
+Para actualizar, usa **Pull and redeploy** en el stack y deja sin marcar *Re-pull image*, porque la imagen no está en ningún registro. También puedes activar **GitOps updates**. Las partidas abiertas se conservan.
+
+Sin Portainer: `docker compose up -d --build` en la carpeta del repositorio.
 
 | Variable | Para qué | Por defecto |
 |---|---|---|

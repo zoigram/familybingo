@@ -1,3 +1,4 @@
+import './app.js';
 import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
 import { Voz } from './voz.js';

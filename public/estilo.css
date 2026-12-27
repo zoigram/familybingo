@@ -215,3 +215,9 @@ dialog > .boton { width: 100%; margin-top: 1rem; }
   *, *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .papelillos { display: none; }
 }
+
+/* Aviso para instalar la app */
+#instalar { position: fixed; z-index: 5; left: 50%; bottom: calc(.8rem + env(safe-area-inset-bottom)); translate: -50% 0; width: min(94vw, 27rem); display: flex; align-items: center; gap: .7rem; padding: .7rem; border-radius: 1.2rem; background: #fff; color: var(--tinta-texto); border: 2px solid var(--luz); line-height: 1.3; }
+#instalar p { flex: 1; font-size: .98rem; }
+#instalar img { flex: none; }
+body:has(#instalar) .portada { padding-bottom: 7rem; }

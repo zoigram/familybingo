@@ -16,6 +16,7 @@
 - Línea/bingo: para el canto, comprueba con las bolas salidas (no con lo tachado) y lo dice la voz del maestro. Una línea por partida; el bingo la termina.
 - Bote = cartones x precio. Acumulado por jugador y total de la noche.
 - Recargar la página conserva cartones y sala. Varias salas a la vez.
+- PWA instalable. Se despliega con Portainer desde el repositorio de Git.
 
 ## Decisiones de construcción
 - Node 22 + express + ws + qrcode; páginas sin framework ni compilación; un contenedor y un volumen (JSON), sin base de datos.

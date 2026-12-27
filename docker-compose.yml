@@ -1,6 +1,8 @@
 services:
   bingo:
     build: .
+    image: familybingo
+    pull_policy: build # al actualizar desde Portainer, reconstruye con el código nuevo
     container_name: bingo
     restart: unless-stopped
     environment:
@@ -14,7 +16,7 @@ volumes:
   datos:
 
 networks:
-  # La red de Docker donde ya está Pangolin (o Newt). Cambia el nombre en .env si es otro.
+  # La red de Docker donde ya está Pangolin (o Newt). Si tiene otro nombre, ponlo en la variable RED_PANGOLIN.
   pangolin:
     external: true
     name: ${RED_PANGOLIN:-pangolin}

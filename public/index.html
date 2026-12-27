@@ -7,12 +7,16 @@
 <meta name="description" content="Bingo de 90 bolas para jugar en familia, sin registro.">
 <meta name="theme-color" content="#0a2f35">
 <link rel="icon" href="/icono.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/iconos/apple.png">
+<meta name="apple-mobile-web-app-title" content="Bingo">
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body class="noche">
 <main class="portada">
   <div class="portada-bolas" aria-hidden="true"><i class="bola" data-n="22">22</i><i class="bola" data-n="7">7</i><i class="bola" data-n="90">90</i></div>
   <h1>Bingo familiar</h1>
+  <a class="boton principal" id="mis-cartones" hidden></a>
   <form id="unirse" class="panel">
     <label for="codigo">Código de la partida</label>
     <input id="codigo" name="codigo" class="codigo" inputmode="numeric" autocomplete="off" pattern="\d{6}" maxlength="6" placeholder="000000" title="Son 6 cifras" required>
@@ -26,12 +30,22 @@
 </main>
 <script type="module">
 import { leer } from '/js/util.js';
+import { ofrecerInstalar } from '/js/app.js';
+ofrecerInstalar();
 const campo = document.querySelector('#codigo');
 campo.addEventListener('input', () => { campo.value = campo.value.replace(/\D/g, ''); });
 document.querySelector('#unirse').addEventListener('submit', (e) => {
   e.preventDefault();
   location.href = `/j/${campo.value}`;
 });
+// La app instalada siempre abre aquí: que se pueda volver a la partida a medias.
+const ultima = leer('ultima');
+if (ultima && leer(`jugador:${ultima}`)) {
+  const a = document.querySelector('#mis-cartones');
+  a.textContent = `Volver a mis cartones (${ultima})`;
+  a.href = `/j/${ultima}`;
+  a.hidden = false;
+}
 const mia = leer('maestro');
 if (mia) {
   const a = document.querySelector('#volver');
