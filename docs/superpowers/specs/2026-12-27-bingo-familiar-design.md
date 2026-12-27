@@ -24,5 +24,5 @@
 - Si varios cantan mientras se comprueba, se comprueban todos y pueden compartir premio. Un bingo cantado durante una línea espera su turno.
 - Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
-- Los números se cantan enteros y por cifras ("Sesenta y seis. Seis, seis") para no confundir 60 y 70.
+- Los números se cantan enteros y por cifras ("Sesenta y seis. Seis, seis") para no confundir 60 y 70; del 1 al 9 y el 11, "¡El ocho! El número ocho.".
 - Las salas caducan tras 12 h sin actividad.

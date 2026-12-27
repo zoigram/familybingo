@@ -45,10 +45,10 @@ def textos():
     salida = {}
     for numero, datos in json.loads((RAIZ / "rimas.json").read_text()).items():
         nombre = datos["nombre"]
-        suelto = len(numero) == 1  # una palabra tan corta sola no se entiende bien
+        suelto = int(numero) <= 11 and numero != "10"  # palabras tan cortas, solas, no se entienden bien
         salida[f"n{numero}"] = f"El {nombre.lower()}." if suelto else f"{nombre}."
         cifras = ", ".join(CIFRAS[int(c)] for c in numero)
-        salida[f"c{numero}"] = f"¡El {nombre.lower()}! {nombre}." if suelto else f"¡{nombre}! {cifras.capitalize()}."
+        salida[f"c{numero}"] = f"¡El {nombre.lower()}! El número {nombre.lower()}." if suelto else f"¡{nombre}! {cifras.capitalize()}."
         for i, rima in enumerate(datos["rimas"]):
             salida[f"r{numero}-{i}"] = rima
     salida.update({f"f-{clave}": frase for clave, frase in FRASES.items()})
