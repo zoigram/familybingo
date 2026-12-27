@@ -182,8 +182,8 @@ test('nombres: se recortan, no quedan vacíos y no se repiten', () => {
 
 test('configurar ignora valores imposibles', () => {
   const s = sala();
-  s.configurar({ precio: -5, velocidad: 'warp', rimas: 7, voz: '../x', otra: 1 });
-  assert.deepEqual(s.config, { precio: 50, velocidad: 'normal', rimas: 'aveces', voz: 'carmen' });
+  s.configurar({ precio: -5, velocidad: 'warp', rimas: 7, tono: 'x', voz: '../x', otra: 1 });
+  assert.deepEqual(s.config, { precio: 50, velocidad: 'normal', rimas: 'aveces', tono: 'familiar', voz: 'carmen' });
 });
 
 test('guardar y recuperar conserva la partida', () => {
@@ -196,6 +196,12 @@ test('guardar y recuperar conserva la partida', () => {
   assert.deepEqual(r.vistaJugador('t0'), s.vistaJugador('t0'));
   r.seguir();
   assert.equal(r.estado, 'jugando');
+});
+
+test('una sala guardada con una versión anterior sigue funcionando', () => {
+  const vieja = JSON.parse(JSON.stringify(sala(1)));
+  vieja.config = { precio: 50, velocidad: 'normal', rimas: 'siempre', voz: 'dora' };
+  assert.deepEqual(Sala.desde(vieja).config, { ...vieja.config, tono: 'familiar', voz: 'carmen' });
 });
 
 test('las vistas no enseñan claves ni las bolas que faltan', () => {

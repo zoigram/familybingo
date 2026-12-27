@@ -3,14 +3,16 @@ import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
 import { Voz } from './voz.js';
 
-const PAUSA = { lenta: 5000, normal: 2800, rapida: 1000 };
-const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'seguimos', 'para-bingo', 'fin'];
+const PAUSA = { lenta: 3300, normal: 1300, rapida: 500 }; // desde que calla la voz
+const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'fin'];
+const LISTAS = { familiar: ['r'], picante: ['p'], todas: ['r', 'p'] };
 
 const rimas = await (await fetch('/rimas.json')).json();
 const voz = new Voz();
 let sala = null;
 let activo = false; // el navegador ya deja sonar y esta pantalla dirige la partida
 let pausado = false;
+let conRima = false; // la última bola llevaba rima: ya ha dado tiempo a tachar
 let cantadas = 0; // bolas ya cantadas del todo
 
 if (new URLSearchParams(location.search).has('nueva')) {
@@ -21,7 +23,7 @@ if (new URLSearchParams(location.search).has('nueva')) {
 const red = conectar({
   saludo() {
     const mia = leer('maestro');
-    return mia ? { t: 'maestro', ...mia } : { t: 'crear', config: leer('ajustes') ?? {} };
+    return mia ? { t: 'maestro', ...mia } : { t: 'crear', config: { ...leer('ajustes'), tono: 'familiar' } } /* las +18 se activan cada vez */;
   },
   mensaje(m) {
     if (m.t === 'creada') guardar('maestro', { codigo: m.codigo, token: m.token });
@@ -66,7 +68,7 @@ async function dirigir() {
       if (await decir('f-inicio')) await pedirBola();
     } else {
       const antes = momento(sala);
-      await dormir(PAUSA[sala.config.velocidad]);
+      await dormir(PAUSA[sala.config.velocidad] * (conRima ? 0.6 : 1));
       if (!pausado && momento(sala) === antes) await pedirBola();
     }
   }
@@ -77,16 +79,24 @@ async function pedirBola() {
   await dormir(3000);
 }
 
+/** Todas las rimas de un número: r son las familiares; p, las +18. */
+const clavesDeRimas = (n) => [
+  ...rimas[n].rimas.map((texto, i) => [`r${n}-${i}`, texto]),
+  ...rimas[n].picantes.map((texto, i) => [`p${n}-${i}`, texto]),
+];
+
 async function cantarBola() {
   const total = sala.bolas.length;
   const n = sala.bolas[total - 1];
-  const { rimas: modo } = sala.config;
-  const claves = [`c${n}`];
+  const { rimas: modo, tono, velocidad } = sala.config;
+  const claves = [velocidad === 'rapida' ? `n${n}` : `c${n}`];
   $('#rima').textContent = '';
-  if (modo === 'siempre' || modo === 'aveces' && Math.random() < 0.4) {
-    const i = Math.floor(Math.random() * rimas[n].rimas.length);
-    claves.push(`r${n}-${i}`);
-    $('#rima').textContent = rimas[n].rimas[i];
+  conRima = modo === 'siempre' || modo === 'aveces' && Math.random() < 0.3;
+  if (conRima) {
+    const posibles = clavesDeRimas(n).filter(([clave]) => LISTAS[tono].includes(clave[0]));
+    const [clave, texto] = posibles[Math.floor(Math.random() * posibles.length)];
+    claves.push(clave);
+    $('#rima').textContent = texto;
   }
   if (await decir(...claves)) cantadas = total;
 }
@@ -101,27 +111,16 @@ async function anunciar() {
   for (let i = 0; i < sala.comprobacion.resultados.length; i++) {
     const r = sala.comprobacion.resultados[i];
     const celdas = pintarComprobacion(tipo, r);
-    if (tipo === 'linea') {
-      for (const n of r.filas[r.fila].filter(Boolean)) {
-        celdas.get(n).classList.add('mirada');
-        if (!await decir(`n${n}`)) return;
-      }
-    } else {
-      for (const celda of celdas.values()) {
-        celda.classList.add('mirada');
-        await new Promise((ok) => { setTimeout(ok, 130); });
-      }
+    for (const celda of celdas.values()) {
+      celda.classList.add('mirada');
+      await new Promise((ok) => { setTimeout(ok, tipo === 'linea' ? 160 : 70); });
     }
     if (!vigente()) return;
     $('.cartel').classList.add(r.ok ? 'bien' : 'mal');
     $('#veredicto').textContent = r.ok ? '¡Correcto!' : `No es correcto: ${r.faltan === 1 ? 'falta 1 número' : `faltan ${r.faltan} números`}`;
     if (!await decir(`f-${tipo}-${r.ok ? 'si' : 'no'}`)) return;
-    await new Promise((ok) => { setTimeout(ok, 900); });
+    await new Promise((ok) => { setTimeout(ok, 300); });
     if (!vigente()) return;
-  }
-  const hayPremio = sala.comprobacion.resultados.some((r) => r.ok);
-  if (!(tipo === 'bingo' && hayPremio)) {
-    if (!await decir(tipo === 'linea' && hayPremio ? 'f-para-bingo' : 'f-seguimos')) return;
   }
   red.di({ t: 'seguir', tipo });
   await dormir(3000);
@@ -204,7 +203,7 @@ function precargar() {
   if (vozCargada === sala.config.voz) return;
   vozCargada = sala.config.voz;
   const claves = FRASES.map((f) => `f-${f}`);
-  for (const n of Object.keys(rimas)) claves.push(`c${n}`, `n${n}`, ...rimas[n].rimas.map((_, i) => `r${n}-${i}`));
+  for (const n of Object.keys(rimas)) claves.push(`c${n}`, `n${n}`, ...clavesDeRimas(n).map(([clave]) => clave));
   voz.precargar(vozCargada, claves);
 }
 
@@ -272,21 +271,23 @@ function ponerAjustes(donde) {
   formulario.voz.value = c.voz;
   formulario.velocidad.value = c.velocidad;
   formulario.rimas.value = c.rimas;
+  formulario.tono.value = c.tono;
 }
 
 formulario.addEventListener('submit', (e) => e.preventDefault());
 formulario.addEventListener('input', () => {
   const precio = Math.round(Number(String(formulario.precio.value).replace(',', '.')) * 100);
-  red.di({ t: 'configurar', config: { precio, voz: formulario.voz.value, velocidad: formulario.velocidad.value, rimas: formulario.rimas.value } });
+  red.di({ t: 'configurar', config: { precio, voz: formulario.voz.value, velocidad: formulario.velocidad.value, rimas: formulario.rimas.value, tono: formulario.tono.value } });
 });
 $('#probar', panel).addEventListener('click', async () => {
   await voz.desbloquear();
   if (sala.estado === 'jugando' && !pausado) { pausado = true; despertar(); pintarBoton(); }
-  voz.decir(formulario.voz.value, 'f-prueba', 'c22', 'r22-1');
+  voz.decir(formulario.voz.value, 'f-prueba', 'c32', formulario.tono.value === 'familiar' ? 'r32-1' : 'p32-0');
 });
 
 function pintarCuentas() {
   const filas = [...sala.jugadores].sort((a, b) => b.gastado - a.gastado);
+  $('#cuentas', panel).hidden = !sala.recaudado;
   $('#cuentas', panel).replaceChildren(
     h('h2', {}, 'Cuentas'),
     h('p', { className: 'total' }, 'Total de hoy ', h('b', {}, euros(sala.recaudado))),

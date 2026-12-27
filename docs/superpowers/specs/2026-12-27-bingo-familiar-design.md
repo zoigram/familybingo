@@ -16,6 +16,8 @@
 - Línea/bingo: para el canto, comprueba con las bolas salidas (no con lo tachado) y lo dice la voz del maestro. Una línea por partida; el bingo la termina.
 - Bote = cartones x precio. Acumulado por jugador y total de la noche.
 - Recargar la página conserva cartones y sala. Varias salas a la vez.
+- Voces solo de España y naturales. Partida ágil: unos 3 s por bola en velocidad normal y 2 s en rápida.
+- Rimas +18 aparte: Familiares / +18 / Todas. Siempre empiezan apagadas en una sala nueva.
 - PWA instalable. Se despliega con Portainer desde el repositorio de Git.
 
 ## Decisiones de construcción
@@ -25,5 +27,5 @@
 - Si varios cantan mientras se comprueba, se comprueban todos y pueden compartir premio. Un bingo cantado durante una línea espera su turno.
 - Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
-- Los números se cantan enteros y por cifras ("Sesenta y seis. Seis, seis") para no confundir 60 y 70; del 1 al 9 y el 11, "¡El ocho! El número ocho.".
+- Los números se cantan enteros y por cifras ("¡Sesenta y seis! ¡Seis, seis!") para no confundir 60 y 70; en velocidad rápida, solo enteros.
 - Las salas caducan tras 12 h sin actividad.

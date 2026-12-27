@@ -4,7 +4,7 @@ Bingo de 90 bolas para jugar en familia, sin registro. Una pantalla hace de maes
 
 ## Cómo se juega
 
-1. En la tele, tablet o portátil: **Crear una partida**. Elige precio por cartón, voz, velocidad y rimas.
+1. En la tele, tablet o portátil: **Crear una partida**. Elige precio por cartón, voz, velocidad y rimas. Las rimas +18 vienen apagadas y hay que activarlas en cada sala nueva.
 2. Los demás escanean el QR, ponen su nombre y eligen de 1 a 6 cartones.
 3. Pulsa **Empezar**. Cada uno tacha sus números tocándolos.
 4. Al pulsar **¡Línea!** o **¡Bingo!** se para el canto, y el maestro comprueba el cartón con las bolas que han salido.

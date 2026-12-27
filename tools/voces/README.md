@@ -2,29 +2,31 @@
 
 Los audios de `public/voces` se generan una vez y van en el repositorio; el servidor no necesita nada de esto.
 
-## Cambiar una rima
+Se graban con [Chatterbox Multilingual, ajuste para español de España](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-es-es) (licencia MIT). El modelo añade a cada audio una marca de agua inaudible que lo identifica como voz sintética.
 
-1. Edita `public/rimas.json`.
-2. Borra sus audios: `rm public/voces/*/r22-1.mp3` (número 22, segunda rima; se cuenta desde 0). Si añades una al final, no hay que borrar nada.
-3. Vuelve a grabar lo que falta:
+## Cambiar o añadir una rima
+
+1. Edita `public/rimas.json`: `rimas` son las familiares y `picantes` las +18.
+2. Si cambias una que ya existía, borra sus audios: `rm public/voces/*/r22-1.mp3` (número 22, segunda rima familiar; se cuenta desde 0). Las +18 empiezan por `p`. Si añades una al final, no hay que borrar nada.
+3. Graba lo que falta:
 
 ```sh
-pip install piper-tts numpy
-python tools/voces/generar.py CARPETA_DE_MODELOS
+pip install --extra-index-url https://download.pytorch.org/whl/cpu git+https://github.com/resemble-ai/chatterbox faster-whisper
+python tools/voces/generar.py MODELOS carmen paco lola abuelo
 ```
 
-Necesita `ffmpeg`. Las frases sueltas ("¡Han cantado línea!") están en `generar.py`. Los navegadores guardan los audios hasta 7 días.
+4. Sube `VERSION` en `public/js/voz.js` y el nombre de `VOCES` en `public/sw.js`, para que nadie oiga los audios guardados.
 
-## Modelos
+Necesita `ffmpeg` y unos 10 GB de memoria. Sin tarjeta gráfica, una voz completa tarda más de media hora; una rima suelta, un par de minutos. Cada audio se transcribe y se repite si no se entiende; los que siguen sin convencer salen al final como `DUDOSO`.
 
-Guárdalos en una carpeta con estos nombres (en Piper, también el `.onnx.json`):
+## Carpeta MODELOS
 
-| Voz | Archivo | Origen en Hugging Face | Licencia indicada |
-|---|---|---|---|
-| Carmen | `sharvard.onnx` | `rhasspy/piper-voices` es_ES-sharvard-medium, locutora 1 | CC BY 3.0 (corpus Sharvard, Univ. de Edimburgo) |
-| Paco | `davefx.onnx` | `rhasspy/piper-voices` es_ES-davefx-medium | CC0 |
-| Lupita | `claude.onnx` | `rhasspy/piper-voices` es_MX-claude-high | Apache 2.0 |
-| Dora | `ef_dora.bin` | `onnx-community/Kokoro-82M-v1.0-ONNX` | Apache 2.0 |
-| El abuelo | `em_santa.bin` | `onnx-community/Kokoro-82M-v1.0-ONNX` | Apache 2.0 |
+| Archivo | De dónde sale |
+|---|---|
+| `t3_mtl23ls_v3.safetensors` | `t3_es_es.safetensors` de `ResembleAI/Chatterbox-Multilingual-es-es`, renombrado |
+| `s3gen.pt` | `s3gen_v3.pt` de `ResembleAI/chatterbox`, renombrado |
+| `ve.pt`, `grapheme_mtl_merged_expanded_v1.json`, `Cangjie5_TC.json` | `ResembleAI/chatterbox` |
 
-Dora y El abuelo necesitan además `kokoro.onnx` (`onnx/model.onnx`) y `kokoro.tok.json` (`tokenizer.json`).
+## Voces de referencia
+
+`referencias/` contiene fragmentos del [corpus Sharvard](https://datashare.ed.ac.uk/handle/10283/574) (Aubanel, García Lecumberri y Cooke, 2014), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): frases leídas por una locutora y un locutor españoles. Carmen y Paco parten de esas grabaciones; Lola y El abuelo, de las mismas con el tono cambiado.

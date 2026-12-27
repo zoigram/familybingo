@@ -84,6 +84,7 @@ input.codigo { font: 400 2.4rem/1 var(--titular); letter-spacing: .18em; text-al
 .qr { width: min(46dvh, 24rem, 80vw); aspect-ratio: 1; border-radius: 1.2rem; background: #fff; }
 .codigo-grande { font: 400 clamp(3.4rem, 8vw, 6rem)/1 var(--titular); color: var(--luz); }
 .preparar { display: grid; gap: 1rem; }
+.preparar #empezar { position: sticky; bottom: .8rem; box-shadow: 0 0 0 .5rem var(--noche); }
 .jugadores { display: grid; gap: .3rem; margin-top: .6rem; max-height: 30dvh; overflow: auto; }
 .jugadores li { display: flex; align-items: center; gap: .6rem; }
 .jugadores b { overflow-wrap: anywhere; }
@@ -120,7 +121,7 @@ input.codigo { font: 400 2.4rem/1 var(--titular); letter-spacing: .18em; text-al
 .salidas b { font-family: var(--titular); font-weight: 400; font-size: 1.3em; }
 .en-pausa .escenario { opacity: .45; }
 
-.cae { animation: caer 1s cubic-bezier(.3, .7, .3, 1) both; }
+.cae { animation: caer .6s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes caer {
   0% { transform: translate(-70%, -170%) rotate(-540deg) scale(.45); }
   55% { transform: translate(0, 0) rotate(-20deg) scale(1.06, .94); }

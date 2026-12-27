@@ -1,7 +1,7 @@
 // Páginas y código: primero la red, para que cada despliegue llegue al momento; la copia es para cortes.
 // Voces: primero la copia, y se renueva por detrás.
-const APP = 'app-1';
-const VOCES = 'voces-1';
+const APP = 'app-2';
+const VOCES = 'voces-2';
 const JUGADOR = '/j/000000'; // todas las direcciones /j/... son la misma página
 const BASE = ['/', '/maestro', JUGADOR, '/estilo.css', '/rimas.json', '/icono.svg', '/iconos/192.png',
   '/fuentes/lilita.woff2', '/fuentes/figtree.woff2',
@@ -32,8 +32,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   if (url.pathname.startsWith('/voces/')) {
     e.respondWith((async () => {
-      const copia = await caches.match(url.pathname);
-      const nueva = traer(e.request, VOCES, url.pathname);
+      const copia = await caches.match(e.request);
+      const nueva = traer(e.request, VOCES, e.request);
       if (!copia) return nueva;
       e.waitUntil(nueva.catch(() => {}));
       return copia;

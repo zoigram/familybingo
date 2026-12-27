@@ -1,3 +1,7 @@
+const VERSION = 2; // súbela al regrabar, para que nadie oiga los audios viejos guardados
+
+const ruta = (voz, clave) => `/voces/${voz}/${clave}.mp3?v=${VERSION}`;
+
 /** Reproduce los audios grabados, uno detrás de otro, y se puede cortar en seco. */
 export class Voz {
   #ctx = null;
@@ -24,7 +28,7 @@ export class Voz {
 
   /** Baja la voz entera de fondo para que un corte de red no la deje muda. */
   async precargar(voz, claves) {
-    const cola = claves.map((c) => `/voces/${voz}/${c}.mp3`);
+    const cola = claves.map((c) => ruta(voz, c));
     await Promise.all(Array.from({ length: 4 }, async () => {
       while (cola.length) await this.#bajar(cola.shift()).catch(() => {});
     }));
@@ -47,7 +51,7 @@ export class Voz {
     for (const clave of claves) {
       let buffer = null;
       try {
-        const datos = await this.#bajar(`/voces/${voz}/${clave}.mp3`);
+        const datos = await this.#bajar(ruta(voz, clave));
         // decodeAudioData se queda con el buffer, así que se le da una copia.
         buffer = await this.#ctx.decodeAudioData(datos.slice(0));
       } catch (e) { console.warn('Audio no disponible', clave, e); }

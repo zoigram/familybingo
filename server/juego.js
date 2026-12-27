@@ -1,11 +1,12 @@
 import { randomInt } from 'node:crypto';
 import { barajar, nuevoCarton } from './carton.js';
 
-export const VOCES = ['carmen', 'paco', 'lupita', 'dora', 'abuelo'];
+export const VOCES = ['carmen', 'paco', 'lola', 'abuelo'];
 export const MAX_CARTONES = 6;
 export const MAX_JUGADORES = 60;
 const VELOCIDADES = ['lenta', 'normal', 'rapida'];
 const RIMAS = ['no', 'aveces', 'siempre'];
+const TONOS = ['familiar', 'picante', 'todas'];
 
 /** Error cuyo mensaje se le puede enseñar tal cual a la persona. */
 export class ErrorJuego extends Error {}
@@ -19,7 +20,7 @@ export class Sala {
   constructor(codigo, maestro) {
     this.codigo = codigo;
     this.maestro = maestro;
-    this.config = { precio: 20, velocidad: 'normal', rimas: 'aveces', voz: 'carmen' };
+    this.config = { precio: 20, velocidad: 'normal', rimas: 'aveces', tono: 'familiar', voz: 'carmen' };
     this.jugadores = new Map();
     this.recaudado = 0;
     this.partida = 1;
@@ -47,6 +48,7 @@ export class Sala {
     }
     if (VELOCIDADES.includes(cambios.velocidad)) c.velocidad = cambios.velocidad;
     if (RIMAS.includes(cambios.rimas)) c.rimas = cambios.rimas;
+    if (TONOS.includes(cambios.tono)) c.tono = cambios.tono;
     if (VOCES.includes(cambios.voz)) c.voz = cambios.voz;
   }
 
@@ -199,6 +201,9 @@ export class Sala {
   toJSON() { return { ...this, jugadores: [...this.jugadores] }; }
 
   static desde(datos) {
-    return Object.assign(new Sala(datos.codigo, datos.maestro), datos, { jugadores: new Map(datos.jugadores) });
+    const sala = new Sala(datos.codigo, datos.maestro);
+    const config = { ...sala.config, ...datos.config };
+    if (!VOCES.includes(config.voz)) config.voz = VOCES[0]; // sala guardada con una voz que ya no está
+    return Object.assign(sala, datos, { config, jugadores: new Map(datos.jugadores) });
   }
 }
