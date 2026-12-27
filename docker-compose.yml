@@ -1,8 +1,7 @@
 services:
   bingo:
-    build: .
-    image: familybingo
-    pull_policy: build # al actualizar desde Portainer, reconstruye con el código nuevo
+    image: ghcr.io/zoigram/familybingo:latest # la publica GitHub Actions en cada cambio de main
+    pull_policy: always
     container_name: bingo
     restart: unless-stopped
     environment:

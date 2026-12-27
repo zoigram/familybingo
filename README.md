@@ -17,13 +17,16 @@ Es una PWA. En Android y en Chrome o Edge aparece un aviso con el botón **Insta
 
 ## Desplegar con Portainer y Pangolin
 
+GitHub construye la imagen (Intel y ARM) con cada cambio de `main` y la publica en `ghcr.io/zoigram/familybingo`. El servidor solo la descarga.
+
+0. Da acceso a la imagen, que es privada. En Portainer: **Registries → Add registry → Custom registry**, dirección `ghcr.io`, tu usuario de GitHub y un token clásico con el permiso `read:packages`.
 1. En Portainer, abre **Networks** y mira cómo se llama la red en la que está Pangolin (o Newt).
 2. **Stacks → Add stack → Git repository**:
    - Repositorio: `https://github.com/zoigram/familybingo`. Es privado: activa la autenticación con tu usuario y un token de GitHub con permiso de lectura (*Contents: Read*) sobre este repositorio.
    - Referencia: la rama que quieras desplegar, por ejemplo `refs/heads/main`.
    - Compose path: `docker-compose.yml`
    - Variable de entorno `RED_PANGOLIN` con el nombre de la red, solo si no se llama `pangolin`.
-3. **Deploy the stack**. La imagen se construye en el servidor, así que la primera vez tarda algo más. Hace falta Docker normal (*standalone*), no Swarm.
+3. **Deploy the stack**.
 4. En el panel de Pangolin crea un recurso público HTTPS:
    - Dominio: `bingo.zoidev.com`
    - Destino: método `http`, dirección `bingo`, puerto `3000`
@@ -31,9 +34,9 @@ Es una PWA. En Android y en Chrome o Edge aparece un aviso con el botón **Insta
 
 No hay que abrir puertos nuevos en Oracle: el bingo solo se ve desde la red de Docker. Los WebSockets van por el mismo dominio.
 
-Para actualizar, usa **Pull and redeploy** en el stack y deja sin marcar *Re-pull image*, porque la imagen no está en ningún registro. También puedes activar **GitOps updates**. Las partidas abiertas se conservan.
+Para actualizar, espera a que termine la acción *Imagen* en GitHub y usa **Pull and redeploy** con *Re-pull image* marcado. Las partidas abiertas se conservan.
 
-Sin Portainer: `docker compose up -d --build` en la carpeta del repositorio.
+Sin Portainer: `docker login ghcr.io` y `docker compose up -d`.
 
 | Variable | Para qué | Por defecto |
 |---|---|---|
