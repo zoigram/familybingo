@@ -234,3 +234,6 @@ dialog > .boton { width: 100%; margin-top: 1rem; }
 #instalar p { flex: 1; font-size: .98rem; }
 #instalar img { flex: none; }
 body:has(#instalar) .portada { padding-bottom: 7rem; }
+
+/* Vídeo invisible que mantiene encendida la pantalla */
+.despierta { position: fixed; bottom: 0; left: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }

@@ -30,4 +30,6 @@
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
 - Los números se cantan enteros y por cifras ("¡Sesenta y seis! ¡Seis, seis!") para no confundir 60 y 70; en velocidad rápida o con rima, solo enteros.
 - La ayuda actúa cuando el maestro termina de decir la bola: ni se adelanta ni se pisan las voces. El canto automático va en el servidor, así funciona con el móvil bloqueado. Si va a hablar un móvil, el maestro deja al menos 2,9 s antes de la bola siguiente.
+- La pantalla no se apaga aunque nadie la toque; donde el permiso del navegador no basta, se reproduce un vídeo negro invisible.
+- Si el móvil corta el sonido (al salir de la app, una llamada, una pausa larga), se rehace solo; si hace falta un toque, la partida espera y lo pide: nunca sigue muda.
 - Las salas caducan tras 12 h sin actividad.

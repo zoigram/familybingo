@@ -188,6 +188,18 @@ function pintarReanudar() {
   );
 }
 
+voz.alEnmudecer = () => {
+  if (!sala || sala.estado !== 'jugando' && sala.estado !== 'comprobando') return;
+  activo = false; // la partida espera: nunca sigue en silencio
+  pintarReanudar();
+};
+// Cada toque es una ocasión de recuperar el sonido si el móvil lo ha cortado.
+document.addEventListener('click', () => { if (activo) voz.desbloquear(); }, true);
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !activo || await voz.comprobar()) return;
+  if (!pausado) despertar(); // la bola a medias se repite
+});
+
 async function activar() {
   await voz.desbloquear();
   activo = true;

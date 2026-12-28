@@ -37,12 +37,36 @@ export function aviso(texto) {
   reloj = setTimeout(() => e.classList.remove('visible'), 3500);
 }
 
-/** Evita que la pantalla se apague mientras se juega. */
+/** Evita que la pantalla se apague mientras se juega, aunque nadie la toque. */
 export function pantallaDespierta() {
-  const pedir = () => {
-    if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {});
-  };
-  document.addEventListener('visibilitychange', pedir);
-  document.addEventListener('pointerdown', pedir, { once: true });
+  let permiso = null;
+  // En la app instalada de iPhone el permiso no sirve antes de iOS 18.4, aunque lo dé.
+  let hacenFaltaTrucos = navigator.standalone === true || !navigator.wakeLock;
+  let video = null;
+
+  async function pedir() {
+    if (document.visibilityState !== 'visible' || permiso || !navigator.wakeLock) return;
+    try {
+      permiso = await navigator.wakeLock.request('screen');
+      // El sistema puede retirarlo en cualquier momento: se vuelve a pedir.
+      permiso.addEventListener('release', () => { permiso = null; setTimeout(pedir, 1000); });
+    } catch { hacenFaltaTrucos = true; } // p. ej. con ahorro de batería
+  }
+
+  /** Un vídeo negro y mudo reproduciéndose también impide que se apague. Solo arranca con un toque. */
+  function ponerVideo() {
+    if (!hacenFaltaTrucos || document.visibilityState !== 'visible') return;
+    if (!video) {
+      // Sin `loop` ni `muted`: con ellos, el iPhone no lo cuenta y se apaga igual.
+      video = h('video', { src: '/despierta.mp4', playsInline: true, className: 'despierta', 'aria-hidden': 'true', tabIndex: -1 });
+      video.addEventListener('timeupdate', () => { if (video.currentTime > 50) video.currentTime = 0; });
+      document.body.append(video);
+    }
+    if (video.paused) video.play().catch(() => {});
+  }
+
+  const insistir = () => { pedir(); ponerVideo(); };
+  document.addEventListener('visibilitychange', () => { pedir(); if (video) ponerVideo(); });
+  document.addEventListener('click', insistir, true);
   pedir();
 }
