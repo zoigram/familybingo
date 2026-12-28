@@ -5,9 +5,14 @@ const ruta = (voz, clave) => `/voces/${voz}/${clave}.mp3?v=${VERSION}`;
 /** Reproduce los audios grabados, uno detrás de otro, y se puede cortar en seco. */
 const pasan = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
+const DESPERTAR = 900; // lo que tarda un altavoz Bluetooth en abrirse, en ms
+
 export class Voz {
   /** Se llama si el móvil ha cortado el sonido y hace falta un toque para recuperarlo. */
   alEnmudecer = () => {};
+  #abierto = 0; // cuándo se empezó a mandar sonido
+  #reviviendo = null;
+  #soltar = () => {}; // deja de esperar al audio que está sonando
   #dudosa = false; // tras salir de la app, el sonido puede estar muerto aunque diga que funciona
   #ctx = null;
   #audios = new Map();
@@ -26,27 +31,52 @@ export class Voz {
     this.#ctx?.close().catch(() => {});
     this.#ctx = new (window.AudioContext || window.webkitAudioContext)();
     this.#dudosa = false;
+    this.#mantenerAbierto();
   }
 
-  /** Al volver a la app: true si el sonido sigue vivo de verdad. */
-  async comprobar() {
-    this.#dudosa = true;
+  /**
+   * Manda siempre un zumbido inaudible (25 Hz, a -50 dB). Con silencio total, los altavoces Bluetooth
+   * se duermen entre bola y bola y se comen el principio del número siguiente.
+   */
+  #mantenerAbierto() {
+    const zumbido = this.#ctx.createOscillator();
+    const volumen = this.#ctx.createGain();
+    zumbido.frequency.value = 25;
+    volumen.gain.value = 0.003;
+    zumbido.connect(volumen).connect(this.#ctx.destination);
+    zumbido.start();
+    this.#abierto = Date.now();
+  }
+
+  /** True si el sonido está vivo de verdad, no solo si lo dice. */
+  async #suena() {
     const ctx = this.#ctx;
-    if (!ctx) return false;
     if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), pasan(700)]);
     const antes = ctx.currentTime;
     await pasan(250);
-    if (ctx !== this.#ctx) return true; // un toque ya ha estrenado otro
-    this.#dudosa = ctx.state !== 'running' || ctx.currentTime === antes;
-    return !this.#dudosa;
+    return this.#ctx.state === 'running' && (ctx !== this.#ctx || ctx.currentTime > antes);
   }
 
-  /** Recupera el sonido sin toque, si el navegador deja. */
-  async #revivir() {
-    if (this.#ctx?.state === 'running' && !this.#dudosa) return true;
-    if (await this.comprobar()) return true;
-    this.#estrenar();
-    return this.comprobar();
+  /** Al volver a la app no hay que fiarse del sonido que había. */
+  dudar() { this.#dudosa = true; }
+
+  /** Recupera el sonido sin toque, si el navegador deja; si no, avisa. Todos comparten el mismo intento. */
+  revivir() {
+    if (!this.#ctx) return Promise.resolve(false);
+    if (this.#ctx.state === 'running' && !this.#dudosa) return Promise.resolve(true);
+    this.#reviviendo ??= (async () => {
+      let vivo = await this.#suena();
+      if (!vivo) {
+        this.#soltar(); // la frase que estuviera a medias ya no se oye
+        this.#estrenar();
+        vivo = await this.#suena();
+      }
+      this.#dudosa = !vivo;
+      this.#reviviendo = null;
+      if (!vivo) this.alEnmudecer();
+      return vivo;
+    })();
+    return this.#reviviendo;
   }
 
   #bajar(ruta) {
@@ -85,10 +115,10 @@ export class Voz {
       acabar();
     };
     this.#cortar = cortar;
-    if (!await this.#revivir()) {
-      if (!cortada) this.alEnmudecer();
-      return false;
-    }
+    if (!await this.revivir()) return false;
+    // Recién abierto, el altavoz se comería el principio.
+    const falta = this.#abierto + DESPERTAR - Date.now();
+    if (falta > 0) await pasan(falta);
     if (cortada) return false;
     for (const clave of claves) {
       let buffer = null;
@@ -102,6 +132,7 @@ export class Voz {
       let entera = !buffer;
       await new Promise((ok) => {
         acabar = ok;
+        this.#soltar = ok;
         // Si el audio falla o el sistema lo suspende, la partida no se queda parada.
         const tope = setTimeout(ok, buffer ? buffer.duration * 1000 + 1500 : 1500);
         if (!buffer) return;

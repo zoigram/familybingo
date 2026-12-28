@@ -33,4 +33,5 @@
 - La pantalla no se apaga aunque nadie la toque; donde el permiso del navegador no basta, se reproduce un vídeo negro invisible.
 - Si el móvil corta el sonido (al salir de la app, una llamada, una pausa larga), se rehace solo; si hace falta un toque, la partida espera y lo pide: nunca sigue muda.
 - Al actualizar el servidor, las páginas abiertas se recargan solas y siguen en su sala.
+- El sonido no se corta nunca del todo: entre frases va un zumbido inaudible, para que los altavoces Bluetooth no se duerman y corten el principio de los números.
 - Las salas caducan tras 12 h sin actividad.
