@@ -10,6 +10,7 @@ export class Voz {
 
   /** Hay que llamarla desde un toque: los navegadores no dejan sonar nada antes. */
   async desbloquear() {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: suena aunque esté en silencio
     this.#ctx ??= new (window.AudioContext || window.webkitAudioContext)();
     await Promise.race([this.#ctx.resume(), new Promise((r) => setTimeout(r, 500))]);
   }
@@ -34,6 +35,8 @@ export class Voz {
     }));
   }
 
+  get lista() { return Boolean(this.#ctx); }
+
   callar() { this.#cortar?.(); }
 
   /** Dice las claves en orden. Devuelve false si la han cortado. */
@@ -56,7 +59,7 @@ export class Voz {
         buffer = await this.#ctx.decodeAudioData(datos.slice(0));
       } catch (e) { console.warn('Audio no disponible', clave, e); }
       if (cortada) return false;
-      if (this.#ctx.state === 'suspended') this.#ctx.resume().catch(() => {});
+      if (this.#ctx.state !== 'running') this.#ctx.resume().catch(() => {});
       await new Promise((ok) => {
         acabar = ok;
         // Si el audio falla o el sistema lo suspende, la partida no se queda parada.

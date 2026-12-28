@@ -33,6 +33,7 @@ export class Sala {
     this.estado = 'espera';
     this.bombo = [];
     this.bolas = [];
+    this.cantadas = 0; // bolas que la voz del maestro ya ha dicho enteras
     this.bote = 0;
     this.ganadores = { linea: null, bingo: null };
     this.comprobacion = null;
@@ -62,7 +63,7 @@ export class Sala {
     for (let i = 2; usados.has(final.toLowerCase()); i++) final = `${limpio} ${i}`;
     this.jugadores.set(token, {
       id: randomInt(2 ** 40).toString(36), nombre: final, cartones: reparte(cuantos(cartones)),
-      juega: false, gastado: 0, fallos: {},
+      juega: false, gastado: 0, fallos: {}, ayuda: false,
     });
   }
 
@@ -107,14 +108,44 @@ export class Sala {
     exigir(j.juega, 'Has llegado con la partida empezada: juegas en la siguiente partida.');
     exigir(tipo === 'bingo' || !this.ganadores.linea, 'La línea ya se ha cantado. ¡A por el bingo!');
     exigir(j.fallos[tipo] !== this.bolas.length, 'Espera a la siguiente bola para volver a cantar.');
-    const resultado = this.#comprobar(j, tipo);
-    const abierta = [this.comprobacion, ...this.cola].find((c) => c?.tipo === tipo);
-    if (abierta) {
-      exigir(!abierta.resultados.some((r) => r.id === j.id), 'Ya lo has cantado.');
-      abierta.resultados.push(resultado);
-    } else {
-      this.cola.push({ tipo, resultados: [resultado] });
+    exigir(!this.#haCantado(j, tipo), 'Ya lo has cantado.');
+    this.#anotar(tipo, this.#comprobar(j, tipo));
+    this.#cantarPorQuienTieneAyuda(); // para que comparta el premio si también lo tiene
+  }
+
+  /** Con ayuda, la sala tacha y canta por el jugador. */
+  ayudar(token, si) {
+    this.#jugador(token).ayuda = si === true;
+    if (this.cantadas === this.bolas.length) this.#cantarPorQuienTieneAyuda();
+  }
+
+  /** La voz del maestro ha terminado de decir la última bola. */
+  bolaCantada(total) {
+    if (this.estado !== 'jugando' || total !== this.bolas.length) return;
+    this.cantadas = total;
+    this.#cantarPorQuienTieneAyuda();
+  }
+
+  #cantarPorQuienTieneAyuda() {
+    if (!this.enCurso) return;
+    for (const tipo of ['linea', 'bingo']) {
+      if (this.ganadores[tipo]) continue;
+      for (const j of this.jugadores.values()) {
+        if (!j.ayuda || !j.juega || this.#haCantado(j, tipo)) continue;
+        const resultado = this.#comprobar(j, tipo);
+        if (resultado.ok) this.#anotar(tipo, { ...resultado, ayuda: true });
+      }
     }
+  }
+
+  #abierta(tipo) { return [this.comprobacion, ...this.cola].find((c) => c?.tipo === tipo); }
+
+  #haCantado(j, tipo) { return Boolean(this.#abierta(tipo)?.resultados.some((r) => r.id === j.id)); }
+
+  #anotar(tipo, resultado) {
+    const abierta = this.#abierta(tipo);
+    if (abierta) abierta.resultados.push(resultado);
+    else this.cola.push({ tipo, resultados: [resultado] });
     if (!this.comprobacion) this.#siguienteComprobacion();
   }
 
@@ -172,18 +203,22 @@ export class Sala {
   }
 
   #comun() {
-    const { codigo, partida, estado, bolas, bote, ganadores, comprobacion, config } = this;
-    return { codigo, partida, estado, bolas, bote, ganadores, comprobacion, precio: config.precio };
+    const { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, config } = this;
+    return { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, precio: config.precio, voz: config.voz };
   }
 
   vistaMaestro() {
+    const ultima = this.bolas.at(-1);
     return {
       ...this.#comun(),
+      // A alguien con ayuda se lo va a decir su móvil: hay que dejarle hueco.
+      hablaMovil: [...this.jugadores.values()].some((j) => j.ayuda && j.juega
+        && j.cartones.some((c) => c.filas.flat().includes(ultima))),
       config: this.config,
       recaudado: this.recaudado,
       historial: this.historial,
       jugadores: [...this.jugadores.values()].map((j) => ({
-        id: j.id, nombre: j.nombre, cartones: j.cartones.length, juega: j.juega, gastado: j.gastado,
+        id: j.id, nombre: j.nombre, cartones: j.cartones.length, juega: j.juega, gastado: j.gastado, ayuda: Boolean(j.ayuda),
       })),
     };
   }
@@ -191,11 +226,11 @@ export class Sala {
   vistaJugador(token) {
     const j = this.jugadores.get(token);
     if (!j) return null;
-    const { id, nombre, cartones, juega, gastado } = j;
+    const { id, nombre, cartones, juega, gastado, ayuda = false } = j;
     // El resultado no se adelanta: lo canta el maestro.
     const c = this.comprobacion;
     const comprobacion = c && { tipo: c.tipo, nombres: c.resultados.map((r) => r.nombre) };
-    return { ...this.#comun(), comprobacion, yo: { id, nombre, cartones, juega, gastado } };
+    return { ...this.#comun(), comprobacion, yo: { id, nombre, cartones, juega, gastado, ayuda } };
   }
 
   toJSON() { return { ...this, jugadores: [...this.jugadores] }; }

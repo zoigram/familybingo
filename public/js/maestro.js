@@ -4,6 +4,7 @@ import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } fro
 import { Voz } from './voz.js';
 
 const PAUSA = { lenta: 3300, normal: 1300, rapida: 800 }; // desde que calla la voz
+const HUECO_MOVIL = 2900; // mínimo cuando el móvil de alguien con ayuda va a hablar
 const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'fin'];
 const LISTAS = { familiar: ['r'], picante: ['p'], todas: ['r', 'p'] };
 
@@ -68,7 +69,8 @@ async function dirigir() {
       if (await decir('f-inicio')) await pedirBola();
     } else {
       const antes = momento(sala);
-      await dormir(PAUSA[sala.config.velocidad] * (conRima ? 0.6 : 1));
+      const pausa = PAUSA[sala.config.velocidad] * (conRima ? 0.6 : 1);
+      await dormir(sala.hablaMovil ? Math.max(pausa, HUECO_MOVIL) : pausa);
       if (!pausado && momento(sala) === antes) await pedirBola();
     }
   }
@@ -99,7 +101,10 @@ async function cantarBola() {
     claves.push(clave);
     $('#rima').textContent = texto;
   }
-  if (await decir(...claves)) cantadas = total;
+  if (await decir(...claves)) {
+    cantadas = total;
+    red.di({ t: 'cantada', total });
+  }
 }
 
 async function anunciar() {
@@ -107,7 +112,9 @@ async function anunciar() {
   const vigente = () => activo && sala.estado === 'comprobando' && sala.comprobacion.tipo === tipo;
   pintarCartel(h('h2', {}, tipo === 'linea' ? '¡Han cantado línea!' : '¡Han cantado bingo!'),
     h('p', { className: 'cartel-nombre' }, lista(resultados.map((r) => r.nombre))));
-  if (!await decir(`f-${tipo}`)) return;
+  // Primero se lo dice su móvil a quien juega con ayuda.
+  if (resultados.some((r) => r.ayuda)) await new Promise((ok) => { setTimeout(ok, 1900); });
+  if (!vigente() || !await decir(`f-${tipo}`)) return;
   // Mientras se comprueba puede cantar alguien más: la lista crece.
   for (let i = 0; i < sala.comprobacion.resultados.length; i++) {
     const r = sala.comprobacion.resultados[i];
@@ -233,7 +240,7 @@ function recibir(nueva) {
   const cartones = sala.jugadores.reduce((t, j) => t + j.cartones, 0);
   $('#cuenta').textContent = sala.jugadores.length ? `(${sala.jugadores.length})` : '';
   $('#jugadores').replaceChildren(...sala.jugadores.length ? sala.jugadores.map((j) => h('li', { className: j.conectado ? '' : 'ausente' },
-    h('b', {}, j.nombre), h('span', {}, `${j.cartones} ${j.cartones === 1 ? 'cartón' : 'cartones'}${j.conectado ? '' : ', sin conexión'}`),
+    h('b', {}, j.nombre), h('span', {}, `${j.cartones} ${j.cartones === 1 ? 'cartón' : 'cartones'}${j.ayuda ? ', con ayuda' : ''}${j.conectado ? '' : ', sin conexión'}`),
     h('button', { className: 'quitar', type: 'button', 'aria-label': `Quitar a ${j.nombre}`, onclick: () => red.di({ t: 'quitar', id: j.id }) }, '×'),
   )) : [h('li', { className: 'nadie' }, 'Aquí irán apareciendo al escanear el código.')]);
   $('#empezar').disabled = !cartones;

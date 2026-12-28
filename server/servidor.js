@@ -96,6 +96,7 @@ export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {})
     empezar: (s) => s.empezar(),
     // `tras` y `tipo` evitan repetir la orden si el maestro la reenvía por mala conexión.
     bola: (s, m) => (m.tras === s.bolas.length) && s.sacarBola(),
+    cantada: (s, m) => s.bolaCantada(m.total),
     seguir: (s, m) => (m.tipo === s.comprobacion?.tipo) && s.seguir(),
     terminar: (s) => s.terminar(),
     nueva: (s) => s.nuevaPartida(),
@@ -104,6 +105,7 @@ export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {})
   const delJugador = {
     cartones: (s, m, token) => s.pedirCartones(token, m.cartones),
     cantar: (s, m, token) => s.cantar(token, m.tipo),
+    ayuda: (s, m, token) => s.ayudar(token, m.si),
   };
 
   function atender(ws, m) {

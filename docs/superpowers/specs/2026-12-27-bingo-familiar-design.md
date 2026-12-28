@@ -18,6 +18,7 @@
 - Recargar la página conserva cartones y sala. Varias salas a la vez.
 - Voces solo de España y naturales. Partida ágil: entre 3 y 4 s por bola en velocidad normal y unos 2 s en rápida.
 - Rimas +18 aparte: Familiares / +18 / Todas. Siempre empiezan apagadas en una sala nueva.
+- Ayuda por jugador (niños, personas ciegas): su móvil tacha solo, dice cada número que tiene y la sala canta por él línea y bingo.
 - PWA instalable. Se despliega con Portainer desde el repositorio de Git.
 
 ## Decisiones de construcción
@@ -28,4 +29,5 @@
 - Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
 - Los números se cantan enteros y por cifras ("¡Sesenta y seis! ¡Seis, seis!") para no confundir 60 y 70; en velocidad rápida o con rima, solo enteros.
+- La ayuda actúa cuando el maestro termina de decir la bola: ni se adelanta ni se pisan las voces. El canto automático va en el servidor, así funciona con el móvil bloqueado. Si va a hablar un móvil, el maestro deja al menos 2,9 s antes de la bola siguiente.
 - Las salas caducan tras 12 h sin actividad.

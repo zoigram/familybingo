@@ -40,6 +40,12 @@ FRASES = {
     "bingo-no": "¡Pues no, no hay bingo! ¡Seguimos!",
     "fin": "¡Han salido todas las bolas! ¿Es que nadie canta bingo?",
     "prueba": "¡Hola, familia! ¿Jugamos al bingo?",
+    # Las dice el móvil de quien juega con ayuda
+    "tachado": "¡Lo tienes! ¡Tachado!",
+    "tu-linea": "¡Línea! ¡Tienes línea!",
+    "tu-bingo": "¡Bingo! ¡Tienes bingo!",
+    "ayuda": "Ayuda activada. Yo tacho tus números y canto por ti.",
+    "sin-ayuda": "Ayuda desactivada.",
 }
 
 RIMAS = json.loads((RAIZ / "rimas.json").read_text())

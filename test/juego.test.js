@@ -212,3 +212,48 @@ test('las vistas no enseñan claves ni las bolas que faltan', () => {
     assert.ok(!t.includes('"t1"') && !t.includes('bombo') && !t.includes('"m"'));
   }
 });
+
+test('con ayuda, la sala canta sola línea y bingo cuando el maestro acaba de decir la bola', () => {
+  const s = sala(1, 1);
+  s.ayudar('t0', true);
+  s.empezar();
+  const [f1, f2, f3] = filas(s, 't0');
+  sacar(s, f1);
+  assert.equal(s.estado, 'jugando');
+  assert.equal(s.vistaMaestro().hablaMovil, true);
+  s.bolaCantada(4); // aviso atrasado
+  assert.equal(s.estado, 'jugando');
+  s.bolaCantada(5);
+  assert.equal(s.comprobacion.tipo, 'linea');
+  assert.equal(s.comprobacion.resultados[0].ayuda, true);
+  s.seguir();
+  assert.deepEqual(s.ganadores.linea, ['J0']);
+  sacar(s, [...f2, ...f3]);
+  s.bolaCantada(15);
+  assert.equal(s.comprobacion.tipo, 'bingo');
+  s.seguir();
+  assert.deepEqual(s.ganadores.bingo, ['J0']);
+});
+
+test('quien tiene ayuda comparte la línea si otra persona se adelanta con la misma bola', () => {
+  const s = sala(1, 1);
+  s.jugadores.get('t1').cartones = s.jugadores.get('t0').cartones;
+  s.ayudar('t0', true);
+  s.empezar();
+  sacar(s, filas(s, 't0')[0]);
+  s.cantar('t1', 'linea');
+  s.seguir();
+  assert.deepEqual(s.ganadores.linea, ['J1', 'J0']);
+});
+
+test('la ayuda se puede activar a mitad de partida y quitar; sin ella nadie canta por ti', () => {
+  const s = sala(1);
+  s.empezar();
+  sacar(s, filas(s, 't0')[0]);
+  s.bolaCantada(5);
+  assert.equal(s.estado, 'jugando');
+  s.ayudar('t0', true);
+  assert.equal(s.estado, 'comprobando');
+  s.ayudar('t0', false);
+  assert.equal(s.vistaJugador('t0').yo.ayuda, false);
+});

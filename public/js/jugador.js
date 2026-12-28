@@ -1,11 +1,13 @@
 import { ofrecerInstalar } from './app.js';
 import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
+import { Voz } from './voz.js';
 
 const TINTAS = ['#d63a22', '#1b5fc1', '#1c7c46', '#8a3ab0', '#b85a00', '#c2256e'];
 const codigo = decodeURIComponent(location.pathname.split('/').pop());
 const MINIMO = 30; // lado de casilla cómodo para el dedo, en píxeles
 const CLAVE = `jugador:${codigo}`;
+const voz = new Voz();
 let sala = null;
 let marcas = {}; // { idCarton: [números tachados] }
 
@@ -59,19 +61,68 @@ for (const tipo of ['linea', 'bingo']) {
   });
 }
 
+/* ---------- Ayuda: el móvil tacha, lo dice en voz alta y la sala canta sola ---------- */
+
+const decir = (...claves) => { if (voz.lista) voz.decir(sala.voz, ...claves); };
+
+/** Solo funciona dentro de un toque: antes, el navegador no deja sonar nada. */
+async function activarVoz() {
+  await voz.desbloquear();
+  voz.precargar(sala.voz, ['f-tachado', 'f-tu-linea', 'f-tu-bingo', 'f-sin-ayuda',
+    ...sala.yo.cartones.flatMap((c) => c.filas.flat().filter(Boolean).map((n) => `n${n}`))]);
+}
+document.addEventListener('click', () => { if (sala?.yo.ayuda) activarVoz(); }, true);
+
+$('#ayuda').addEventListener('click', async () => {
+  const si = !sala.yo.ayuda;
+  red.di({ t: 'ayuda', si }, { guardar: true });
+  await activarVoz();
+  decir(si ? 'f-ayuda' : 'f-sin-ayuda');
+});
+
+const misNumeros = (s) => new Set(s.yo.cartones.flatMap((c) => c.filas.flat()));
+
+function ayudar(antes) {
+  const { yo, bolas, cantadas, partida } = sala;
+  if (!yo.ayuda || !yo.juega) return;
+  // Se tacha lo que el maestro ya ha dicho, para no adelantarse a su voz.
+  const dichas = new Set(bolas.slice(0, cantadas));
+  for (const c of yo.cartones) marcas[c.id] = c.filas.flat().filter((n) => dichas.has(n));
+  guardar(`marcas:${codigo}`, marcas);
+  pintarMarcas();
+
+  if (!antes) return;
+  const canto = (s) => (s.comprobacion?.nombres.includes(yo.nombre) ? s.comprobacion.tipo : null);
+  if (canto(sala) && canto(sala) !== canto(antes)) {
+    navigator.vibrate?.([150, 80, 150]);
+    decir(`f-tu-${canto(sala)}`);
+  } else if (partida === antes.partida && cantadas > antes.cantadas && misNumeros(sala).has(bolas[cantadas - 1])) {
+    navigator.vibrate?.(80);
+    decir(`n${bolas[cantadas - 1]}`, 'f-tachado');
+  }
+}
+
+/* ---------- Cartones ---------- */
+
+function pintarMarcas() {
+  for (const e of document.querySelectorAll('#cartones button.num')) {
+    e.setAttribute('aria-pressed', String(marcas[e.dataset.carton].includes(Number(e.textContent))));
+  }
+}
+
 function pintarCarton(c, i) {
-  const tachados = new Set(marcas[c.id]);
   return h('section', { className: 'carton', style: `--tinta:${TINTAS[i % 6]}`, 'aria-label': `Cartón ${i + 1}` },
     ...c.filas.flat().map((n) => (n ? h('button', {
       className: 'num',
       type: 'button',
-      'aria-pressed': String(tachados.has(n)),
-      onclick(e) {
+      'data-carton': c.id,
+      onclick() {
+        if (sala.yo.ayuda) { decir(`n${n}`); return; }
         if (!sala.yo.juega) return;
-        if (!tachados.delete(n)) tachados.add(n);
-        e.currentTarget.setAttribute('aria-pressed', String(tachados.has(n)));
-        marcas[c.id] = [...tachados];
+        const tachados = marcas[c.id];
+        marcas[c.id] = tachados.includes(n) ? tachados.filter((x) => x !== n) : [...tachados, n];
         guardar(`marcas:${codigo}`, marcas);
+        pintarMarcas();
       },
     }, String(n)) : h('span', { className: 'hueco' }))));
 }
@@ -134,7 +185,10 @@ function recibir(nueva) {
     : 'El maestro se ha desconectado';
   $('#ultimas').replaceChildren(...bolas.slice(-4).reverse().map((n, i) => bola(n, !i && antes && bolas.length > antes.bolas.length ? 'nueva' : '')));
 
-  $('#cantos').hidden = !jugando;
+  $('#cantos').hidden = !jugando || yo.ayuda;
+  $('#ayuda').setAttribute('aria-pressed', String(yo.ayuda));
+  $('#ayuda').classList.toggle('compacto', jugando && !yo.ayuda);
+  $('#ayuda-texto').textContent = yo.ayuda ? 'Ayuda activada: tacho y canto por ti' : jugando ? 'Ayuda' : 'Ayuda: tacha y canta por mí';
   $('#previa').hidden = jugando;
   $('#mensaje').textContent = mensajePrevio();
   $('#cambiar').hidden = estado === 'terminada';
@@ -148,7 +202,9 @@ function recibir(nueva) {
     marcas = Object.fromEntries(yo.cartones.map((c) => [c.id, marcas[c.id] ?? []]));
     guardar(`marcas:${codigo}`, marcas);
     $('#cartones').replaceChildren(...yo.cartones.map(pintarCarton));
+    pintarMarcas();
   }
+  ayudar(antes);
   $('#cartones').classList.toggle('quietos', !yo.juega);
   colocar();
 
@@ -160,7 +216,7 @@ function recibir(nueva) {
       h('p', { className: 'cartel-nombre' }, lista(comprobacion.nombres)),
       h('p', {}, 'Comprobando el cartón…'),
       // Otra persona puede haber completado lo mismo con esta bola.
-      yo.juega && !comprobacion.nombres.includes(yo.nombre) && h('button', {
+      yo.juega && !yo.ayuda && !comprobacion.nombres.includes(yo.nombre) && h('button', {
         className: 'boton principal', onclick: () => red.di({ t: 'cantar', tipo: comprobacion.tipo }, { guardar: true }),
       }, comprobacion.tipo === 'linea' ? '¡Yo también tengo línea!' : '¡Yo también tengo bingo!')));
   }
