@@ -1,5 +1,16 @@
 import { $, h } from './util.js';
 
+/** Tras actualizar el servidor, las páginas abiertas se recargan solas. */
+function ponerseAlDia(version) {
+  if (document.documentElement.dataset.version === version) return;
+  try {
+    // Una sola vez por versión: si no llega la página nueva, mejor la vieja que recargar sin fin.
+    if (sessionStorage.getItem('recargada') === version) return;
+    sessionStorage.setItem('recargada', version);
+  } catch { return; }
+  location.reload();
+}
+
 /** Conexión que se rehace sola. `saludo()` da el mensaje con el que presentarse cada vez. */
 export function conectar({ saludo, mensaje }) {
   let ws;
@@ -25,7 +36,8 @@ export function conectar({ saludo, mensaje }) {
     ws.onmessage = (e) => {
       clearTimeout(respuesta);
       const m = JSON.parse(e.data);
-      if (m.t !== 'hola') mensaje(m);
+      if (m.t === 'version') ponerseAlDia(m.version);
+      else if (m.t !== 'hola') mensaje(m);
     };
     ws.onclose = () => {
       corte(true);

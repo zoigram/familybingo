@@ -1,4 +1,5 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -9,13 +10,27 @@ import { Salas } from './salas.js';
 
 const PUBLICO = fileURLToPath(new URL('../public', import.meta.url));
 
+/** Cambia solo cuando cambian las páginas, no al reiniciar. */
+function versionDePaginas() {
+  const suma = createHash('sha256');
+  for (const f of readdirSync(PUBLICO, { recursive: true }).sort()) {
+    if (/\.(js|html|css)$/.test(f)) suma.update(readFileSync(`${PUBLICO}/${f}`));
+  }
+  return suma.digest('hex').slice(0, 12);
+}
+
 export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {}) {
   const salas = new Salas(datos);
+  const version = versionDePaginas();
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', true);
 
-  const pagina = (nombre) => (_req, res) => res.sendFile(nombre, { root: PUBLICO });
+  // Cada página lleva su versión: si al conectar no coincide con la del servidor, se recarga.
+  const pagina = (nombre) => {
+    const html = readFileSync(`${PUBLICO}/${nombre}`, 'utf8').replace('<html ', `<html data-version="${version}" `);
+    return (_req, res) => res.set('Cache-Control', 'no-cache').type('html').send(html);
+  };
   app.get('/', pagina('index.html'));
   app.get('/maestro', pagina('maestro.html'));
   app.get('/j/:codigo', pagina('jugador.html'));
@@ -124,6 +139,7 @@ export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {})
 
   wss.on('connection', (ws) => {
     ws.vivo = true;
+    manda(ws, { t: 'version', version });
     ws.on('pong', () => { ws.vivo = true; });
     ws.on('error', () => {});
     ws.on('close', () => {
