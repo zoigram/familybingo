@@ -9,8 +9,8 @@
 
 ## Decidido con el usuario
 - El maestro crea la sala; los demás entran con QR o código de 6 cifras y ponen su nombre.
-- Rimas activables y desactivables: No / A veces / Siempre. Se graban las suyas y otras 90 nuevas.
-- 45 y 88 traen dos variantes: se graban ambas.
+- Rimas activables y desactivables: No / A veces / Siempre. Las familiares son los apodos de su lista ("¡Veintidós! ¡Los patitos!").
+- 45, 69 y 88 traen dos variantes: se graban ambas.
 - Velocidad lenta, normal o rápida; se puede pausar.
 - De 1 a 6 cartones por jugador, cambiables entre partidas; vertical y apaisado; se tacha a mano.
 - Línea/bingo: para el canto, comprueba con las bolas salidas (no con lo tachado) y lo dice la voz del maestro. Una línea por partida; el bingo la termina.
@@ -19,7 +19,7 @@
 - Cuentas: gastado, ganado y saldo de cada uno, y los bizums para quedar en paz.
 - Bote = cartones x precio. Acumulado por jugador y total de la noche.
 - Recargar la página conserva cartones y sala. Varias salas a la vez.
-- Voces solo de España y naturales. Partida ágil: entre 3 y 4 s por bola en velocidad normal y unos 2 s en rápida.
+- Voces solo de España y naturales. Partida ágil: unos 3 s por bola en velocidad normal y unos 2 s en rápida.
 - Rimas +18 aparte: Familiares / +18 / Todas. Siempre empiezan apagadas en una sala nueva.
 - Ayuda por jugador (niños, personas ciegas): su móvil tacha solo, dice cada número que tiene y la sala canta por él línea y bingo.
 - PWA instalable. Se despliega con Portainer desde el repositorio de Git.
@@ -31,7 +31,7 @@
 - Si varios cantan mientras se comprueba, se comprueban todos y pueden compartir premio. Un bingo cantado durante una línea espera su turno.
 - Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
-- Los números se cantan enteros y por cifras ("¡Sesenta y seis! ¡Seis, seis!") para no confundir 60 y 70; en velocidad rápida o con rima, solo enteros.
+- Los números se dicen una sola vez, sin repetirlos por cifras: así lo pidió el usuario, para que no se haga largo.
 - La ayuda actúa cuando el maestro termina de decir la bola: ni se adelanta ni se pisan las voces. El canto automático va en el servidor, así funciona con el móvil bloqueado. Si va a hablar un móvil, el maestro deja al menos 2,9 s antes de la bola siguiente.
 - La pantalla no se apaga aunque nadie la toque; donde el permiso del navegador no basta, se reproduce un vídeo negro invisible.
 - Si el móvil corta el sonido (al salir de la app, una llamada, una pausa larga), se rehace solo; si hace falta un toque, la partida espera y lo pide: nunca sigue muda.

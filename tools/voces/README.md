@@ -7,7 +7,7 @@ Se graban con [Chatterbox Multilingual, ajuste para español de España](https:/
 ## Cambiar o añadir una rima
 
 1. Edita `public/rimas.json`: `rimas` son las familiares y `picantes` las +18.
-2. Si cambias una que ya existía, borra sus audios: `rm public/voces/*/r22-1.mp3` (número 22, segunda rima familiar; se cuenta desde 0). Las +18 empiezan por `p`. Si añades una al final, no hay que borrar nada.
+2. Si cambias una que ya existía, borra sus audios: `rm public/voces/*/r22-1.mp3` (número 22, segunda rima familiar; se cuenta desde 0). Las +18 empiezan por `p`. Los `n` son solo el número y salen de cortar la primera rima familiar. Si añades una al final, no hay que borrar nada.
 3. Graba lo que falta:
 
 ```sh

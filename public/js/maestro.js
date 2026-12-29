@@ -3,7 +3,7 @@ import { conectar } from './red.js';
 import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } from './util.js';
 import { Voz } from './voz.js';
 
-const PAUSA = { lenta: 3300, normal: 1300, rapida: 800 }; // desde que calla la voz
+const PAUSA = { lenta: 3300, normal: 1600, rapida: 800 }; // desde que calla la voz
 const HUECO_MOVIL = 2900; // mínimo cuando el móvil de alguien con ayuda va a hablar
 const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'fin'];
 const LISTAS = { familiar: ['r'], picante: ['p'], todas: ['r', 'p'] };
@@ -90,15 +90,14 @@ const clavesDeRimas = (n) => [
 async function cantarBola() {
   const total = sala.bolas.length;
   const n = sala.bolas[total - 1];
-  const { rimas: modo, tono, velocidad } = sala.config;
+  const { rimas: modo, tono } = sala.config;
   $('#rima').textContent = '';
   conRima = modo === 'siempre' || modo === 'aveces' && Math.random() < 0.3;
-  // Las cifras sueltas aclaran el número, pero alargan: con rima o con prisa, sobran.
-  const claves = [conRima || velocidad === 'rapida' ? `n${n}` : `c${n}`];
+  let claves = [`n${n}`];
   if (conRima) {
     const posibles = clavesDeRimas(n).filter(([clave]) => LISTAS[tono].includes(clave[0]));
     const [clave, texto] = posibles[Math.floor(Math.random() * posibles.length)];
-    claves.push(clave);
+    claves = clave[0] === 'r' ? [clave] : [...claves, clave]; // las familiares ya llevan el número
     $('#rima').textContent = texto;
   }
   if (await decir(...claves)) {
@@ -227,7 +226,7 @@ function precargar() {
   if (vozCargada === sala.config.voz) return;
   vozCargada = sala.config.voz;
   const claves = FRASES.map((f) => `f-${f}`);
-  for (const n of Object.keys(rimas)) claves.push(`c${n}`, `n${n}`, ...clavesDeRimas(n).map(([clave]) => clave));
+  for (const n of Object.keys(rimas)) claves.push(`n${n}`, ...clavesDeRimas(n).map(([clave]) => clave));
   voz.precargar(vozCargada, claves);
 }
 
@@ -312,7 +311,7 @@ formulario.addEventListener('input', () => {
 $('#probar', panel).addEventListener('click', async () => {
   await voz.desbloquear();
   if (sala.estado === 'jugando' && !pausado) { pausado = true; despertar(); pintarBoton(); }
-  voz.decir(formulario.voz.value, 'f-prueba', 'c32', formulario.tono.value === 'familiar' ? 'r32-1' : 'p32-0');
+  voz.decir(formulario.voz.value, 'f-prueba', ...(formulario.tono.value === 'familiar' ? ['r32-0'] : ['n32', 'p32-0']));
 });
 
 function pintarCuentas() {

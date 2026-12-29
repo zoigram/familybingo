@@ -1,4 +1,4 @@
-const VERSION = 2; // súbela al regrabar, para que nadie oiga los audios viejos guardados
+const VERSION = 3; // súbela al regrabar, para que nadie oiga los audios viejos guardados
 
 const ruta = (voz, clave) => `/voces/${voz}/${clave}.mp3?v=${VERSION}`;
 

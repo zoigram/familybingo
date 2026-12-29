@@ -53,18 +53,19 @@ NUMEROS = {datos["nombre"].lower(): n for n, datos in RIMAS.items()} | {"cero": 
 
 
 def textos():
-    """cNN: número y cifras. nNN: solo el número (sale de cortar cNN). rNN-i: rima. pNN-i: rima +18. f-*: frases."""
+    """rNN-i: número y rima familiar. pNN-i: solo la rima +18. f-*: frases. (nNN, solo el número, sale de cortar rNN-0.)"""
     salida = {f"f-{clave}": frase for clave, frase in FRASES.items()}
     for numero, datos in RIMAS.items():
-        nombre = datos["nombre"]
-        if len(numero) > 1:
-            salida[f"c{numero}"] = f"¡{nombre}! ¡{CIFRAS[int(numero[0])].capitalize()}, {CIFRAS[int(numero[1])]}!"
-        else:
-            salida[f"c{numero}"] = f"¡El {nombre.lower()}! ¡El número {nombre.lower()}!"
-        for letra, lista in (("r", datos["rimas"]), ("p", datos["picantes"])):
-            for i, rima in enumerate(lista):
-                salida[f"{letra}{numero}-{i}"] = rima
+        for i, rima in enumerate(datos["rimas"]):
+            salida[f"r{numero}-{i}"] = f"¡{datos['nombre']}! {rima}"
+        for i, rima in enumerate(datos["picantes"]):
+            salida[f"p{numero}-{i}"] = rima
     return salida
+
+
+def con_numero(clave):
+    """El audio del número suelto que hay que sacar de esta rima, o None."""
+    return f"n{clave[1:-2]}" if re.fullmatch(r"r\d+-0", clave) else None
 
 
 def esencia(texto):
@@ -191,7 +192,7 @@ def nota_de(oido, audio, hz, texto):
 
 
 def primera_parte(audio, hz):
-    """De "¡Veintidós! ¡Dos, dos!" se queda con "¡Veintidós!", cortando en la pausa más larga."""
+    """De "¡Veintidós! ¡Los patitos!" se queda con "¡Veintidós!", cortando en la pausa más larga."""
     paso = hz // 100
     energia = np.sqrt(np.convolve(audio**2, np.ones(paso * 2) / (paso * 2), "same"))
     callado = np.flatnonzero(energia < 0.05 * energia.max())
@@ -211,7 +212,7 @@ def grabar(tts, oido, voz, tareas, carpeta):
         audio = pulir(dar_voz(tts, fichas), tts.sr)
         nota, oida = nota_de(oido, audio, tts.sr, texto)
         corto = None
-        if clave[0] == "c" and nota > 0.8:
+        if con_numero(clave) and nota > 0.8 and not (carpeta / f"{con_numero(clave)}.mp3").exists():
             corto = primera_parte(audio, tts.sr)
             if corto is None or nota_de(oido, corto, tts.sr, texto.split("! ")[0])[0] < 0.93:
                 corto, nota = None, nota - 0.2
@@ -229,8 +230,8 @@ def grabar(tts, oido, voz, tareas, carpeta):
                     if audio is not None and nota > mejores.get(clave, (-1,))[0]:
                         mejores[clave] = (round(nota, 2), texto, oida)
                         guardar(audio, tts.sr, carpeta / f"{clave}.mp3")
-                        if clave[0] == "c":
-                            guardar(audio if corto is None else corto, tts.sr, carpeta / f"n{clave[1:]}.mp3")
+                        if corto is not None:
+                            guardar(corto, tts.sr, carpeta / f"{con_numero(clave)}.mp3")
                     if nota < 0.93:
                         repetir.append((clave, texto))
                 print(f"{voz}: intento {intento + 1}, {min(i + LOTE, len(tareas))} de {len(tareas)}", flush=True)
@@ -251,7 +252,8 @@ def main():
     for voz in voces:
         carpeta = RAIZ / "voces" / voz
         carpeta.mkdir(parents=True, exist_ok=True)
-        falta = [(k, t) for k, t in textos().items() if re.match(solo, k) and not (carpeta / f"{k}.mp3").exists()]
+        falta = [(k, t) for k, t in textos().items() if re.match(solo, k)
+                 and not all((carpeta / f"{c}.mp3").exists() for c in (k, con_numero(k)) if c)]
         falta.sort(key=lambda x: len(x[1]))  # frases de largo parecido van en el mismo lote
         tts.prepare_conditionals(str(REFERENCIAS / f"{voz}.flac"), exaggeration=VOCES[voz]["expresividad"])
         grabar(tts, oido, voz, falta, carpeta)
