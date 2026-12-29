@@ -158,6 +158,19 @@ function colocar() {
 }
 new ResizeObserver(colocar).observe($('#cartones'));
 
+$('#yo').addEventListener('click', () => {
+  $('#nuevo-nombre').value = sala.yo.nombre;
+  $('#cambio-nombre').showModal();
+  $('#nuevo-nombre').select();
+});
+$('#dejar-nombre').addEventListener('click', () => $('#cambio-nombre').close());
+$('#cambio-nombre form').addEventListener('submit', () => {
+  const nombre = $('#nuevo-nombre').value.trim();
+  if (!nombre || nombre === sala.yo.nombre) return;
+  guardar('nombre', nombre);
+  red.di({ t: 'nombre', nombre }, { guardar: true });
+});
+
 function mensajePrevio() {
   const { yo, estado, precio, ganadores: g } = sala;
   if (estado === 'terminada') {
@@ -179,7 +192,8 @@ function recibir(nueva) {
   $('#mesa').hidden = false;
 
   const jugando = yo.juega && (estado === 'jugando' || estado === 'comprobando');
-  $('#yo').textContent = yo.nombre;
+  $('#yo-nombre').textContent = yo.nombre;
+  $('#yo').setAttribute('aria-label', `${yo.nombre}, cambiar mi nombre`);
   $('#datos').textContent = sala.maestroConectado
     ? (estado === 'espera' ? `Partida ${sala.partida}` : `${sala.especial ? 'Especial' : 'Bingo'} ${euros(sala.premios.bingo)} · ${bolas.length} bolas`)
     : 'El maestro se ha desconectado';

@@ -40,4 +40,5 @@
 - Si ganan varios, a partes iguales (los céntimos sueltos, a los primeros). Lo que nadie gana se acumula.
 - Los bizums se calculan entre partidas. Lo acumulado aún no es de nadie: lo guarda alguien hasta el especial.
 - A quien se quita de la sala se le conservan las cuentas, y las recupera si vuelve con el mismo nombre.
+- El nombre se puede cambiar en cualquier momento, y cambia también en cuentas, premios y partidas anteriores.
 - Las salas caducan tras 12 h sin actividad.

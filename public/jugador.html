@@ -26,7 +26,7 @@
 <div id="mesa" class="mesa" hidden>
   <header class="mesa-barra">
     <div id="ultimas" class="ultimas" aria-label="Últimas bolas"></div>
-    <div class="mesa-datos"><b id="yo"></b><span id="datos"></span></div>
+    <div class="mesa-datos"><button id="yo" type="button" class="mi-nombre"><b id="yo-nombre"></b><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></button><span id="datos"></span></div>
   </header>
   <main id="cartones" class="cartones"></main>
   <footer class="mesa-pie">
@@ -47,6 +47,14 @@
     </button>
   </footer>
 </div>
+<dialog id="cambio-nombre" class="panel">
+  <form method="dialog">
+    <label for="nuevo-nombre">Tu nombre</label>
+    <input id="nuevo-nombre" maxlength="16" autocomplete="given-name" required>
+    <button class="boton principal">Guardar</button>
+    <button id="dejar-nombre" type="button" class="boton menor">Cancelar</button>
+  </form>
+</dialog>
 <div id="cartel" class="cartel" hidden></div>
 <script type="module" src="/js/jugador.js"></script>
 </body>

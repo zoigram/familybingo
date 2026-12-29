@@ -124,6 +124,7 @@ export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {})
   const delJugador = {
     cartones: (s, m, token) => s.pedirCartones(token, m.cartones),
     cantar: (s, m, token) => s.cantar(token, m.tipo),
+    nombre: (s, m, token) => s.renombrar(token, m.nombre),
     ayuda: (s, m, token) => s.ayudar(token, m.si),
   };
 

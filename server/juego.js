@@ -60,11 +60,7 @@ export class Sala {
   unir(token, nombre, cartones) {
     if (this.jugadores.has(token)) return;
     exigir(this.jugadores.size < MAX_JUGADORES, 'La sala está llena.');
-    const limpio = typeof nombre === 'string' ? [...nombre.replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim() : '';
-    exigir(limpio, 'Escribe tu nombre para jugar.');
-    const usados = new Set([...this.jugadores.values()].map((j) => j.nombre.toLowerCase()));
-    let final = limpio;
-    for (let i = 2; usados.has(final.toLowerCase()); i++) final = `${limpio} ${i}`;
+    const final = this.#nombreLibre(nombre, [...this.jugadores.values()]);
     // Quien vuelve con el mismo nombre recupera sus cuentas.
     const ido = this.idos.find((c) => c.nombre.toLowerCase() === final.toLowerCase());
     if (ido) this.idos.splice(this.idos.indexOf(ido), 1);
@@ -72,6 +68,31 @@ export class Sala {
       id: randomInt(2 ** 40).toString(36), nombre: final, cartones: reparte(cuantos(cartones)),
       juega: false, gastado: ido?.gastado ?? 0, ganado: ido?.ganado ?? 0, fallos: {}, ayuda: false,
     });
+  }
+
+  #nombreLibre(nombre, otros) {
+    const limpio = typeof nombre === 'string' ? [...nombre.replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim() : '';
+    exigir(limpio, 'Escribe tu nombre para jugar.');
+    const usados = new Set(otros.map((j) => j.nombre.toLowerCase()));
+    let final = limpio;
+    for (let i = 2; usados.has(final.toLowerCase()); i++) final = `${limpio} ${i}`;
+    return final;
+  }
+
+  /** Se puede en cualquier momento: el nombre cambia también en premios y partidas anteriores. */
+  renombrar(token, nombre) {
+    const j = this.#jugador(token);
+    const antes = j.nombre;
+    // Tampoco vale el de alguien que se fue: se mezclarían sus cuentas.
+    j.nombre = this.#nombreLibre(nombre, [...this.jugadores.values(), ...this.idos].filter((x) => x !== j));
+    const cambiar = (nombres) => nombres && nombres.map((n) => (n === antes ? j.nombre : n));
+    for (const p of [this.ganadores, ...this.historial]) {
+      p.linea = cambiar(p.linea);
+      p.bingo = cambiar(p.bingo);
+    }
+    for (const c of [this.comprobacion, ...this.cola]) {
+      for (const r of c?.resultados ?? []) if (r.id === j.id) r.nombre = j.nombre;
+    }
   }
 
   quitar(id) {

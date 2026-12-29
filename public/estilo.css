@@ -179,6 +179,10 @@ button.num { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-
 .nueva { animation: nueva .45s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes nueva { from { transform: translateX(-60%) rotate(-200deg) scale(.4); } }
 .mesa-datos { display: grid; text-align: right; line-height: 1.25; margin-left: auto; font-size: .95rem; }
+.mi-nombre { display: inline-flex; align-items: center; justify-content: flex-end; gap: .4rem; min-height: 2.2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; }
+.mi-nombre svg { flex: none; opacity: .8; }
+#cambio-nombre form { display: grid; gap: .8rem; }
+#cambio-nombre label { font-weight: 700; }
 .mesa-datos b { font-size: 1.1rem; overflow-wrap: anywhere; }
 .cartones { display: grid; grid-template-columns: repeat(var(--cols, 1), max-content); gap: 10px; padding: 10px; place-content: safe center; overflow: auto; }
 .quietos .num { cursor: default; }
@@ -214,6 +218,7 @@ dialog > .boton { width: 100%; margin-top: 1rem; }
   .mesa { grid: auto minmax(0, 1fr) / minmax(0, 1fr) 8.5rem; }
   .mesa-barra { flex-direction: column; justify-content: center; grid-area: 1 / 2; padding: .5rem; }
   .mesa-datos { margin: 0; text-align: center; font-size: .85rem; }
+  .mi-nombre { justify-content: center; }
   .mesa .ultimas { flex-wrap: wrap; justify-content: center; --d: 1.9rem; }
   .mesa .ultimas .bola:first-child { --d: 3.2rem; margin: 0 1.5rem; }
   .cartones { grid-area: 1 / 1 / 3 / 2; }

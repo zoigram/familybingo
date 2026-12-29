@@ -101,3 +101,34 @@ test('una sala guardada antes de los premios los reparte al recuperarla', () => 
   const r = Sala.desde(vieja);
   assert.deepEqual([cuenta(r, 'J0'), cuenta(r, 'J1'), r.acumulado], [[600, 150], [400, 700], 150]);
 });
+
+test('cambiar el nombre conserva cuentas, premios y comprobaciones', () => {
+  const s = sala(6, 4);
+  jugar(s, { linea: ['J0'], bingo: ['J1', 'J0'] });
+  const antes = cuenta(s, 'J0');
+  s.nuevaPartida();
+  s.empezar();
+  s.sacarBola();
+  s.cantar('t0', 'linea');
+  s.renombrar('t0', '  Marta ');
+  assert.deepEqual(cuenta(s, 'Marta'), [antes[0] + 600, antes[1]]);
+  assert.deepEqual([s.historial[0].linea, s.historial[0].bingo], [['Marta'], ['J1', 'Marta']]);
+  assert.deepEqual(s.vistaJugador('t1').comprobacion.nombres, ['Marta']);
+  s.seguir();
+  s.ganadores.bingo = ['Marta'];
+  s.terminar();
+  assert.equal(cuenta(s, 'Marta')[1], antes[1] + 700);
+});
+
+test('el nombre nuevo no puede quedar vacío ni repetir el de otro, esté o se haya ido', () => {
+  const s = sala(1, 1, 1);
+  jugar(s, {});
+  s.quitar(s.jugadores.get('t2').id);
+  assert.throws(() => s.renombrar('t0', '  '), /nombre/);
+  s.renombrar('t0', 'j1');
+  assert.equal(s.jugadores.get('t0').nombre, 'j1 2');
+  s.renombrar('t0', 'J2');
+  assert.equal(s.jugadores.get('t0').nombre, 'J2 2');
+  s.renombrar('t0', 'j2 2'); // solo cambiar mayúsculas del propio
+  assert.equal(s.jugadores.get('t0').nombre, 'j2 2');
+});
