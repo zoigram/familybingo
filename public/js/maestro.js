@@ -160,15 +160,18 @@ function pintarComprobacion(tipo, r) {
 
 function pintarFinal() {
   const { ganadores: g } = sala;
+  const { premios, especial } = sala.historial.at(-1);
+  const premio = (nombres, total) => `${euros(total)}${nombres.length > 1 ? ' a repartir' : ''}`;
   const papelillos = g.bingo && h('div', { className: 'papelillos', 'aria-hidden': 'true' },
     ...Array.from({ length: 60 }, (_, i) => h('i', { style: `--x:${Math.random() * 100}vw;--t:${2.5 + Math.random() * 3}s;--r:${-Math.random() * 4}s;--c:var(--b${i % 9})` })));
   pintarCartel(
     papelillos,
-    h('h2', { className: 'grito' }, g.bingo ? '¡Bingo!' : 'Partida terminada'),
+    h('h2', { className: 'grito' }, g.bingo ? (especial ? '¡Bingo especial!' : '¡Bingo!') : 'Partida terminada'),
     g.bingo && h('p', { className: 'cartel-nombre' }, lista(g.bingo)),
-    h('p', {}, g.linea ? `Línea: ${lista(g.linea)}` : 'Nadie ha cantado línea'),
-    h('p', {}, `Bote de la partida: ${euros(sala.bote)}`),
+    g.bingo && h('p', { className: 'cartel-premio' }, premio(g.bingo, premios.bingo)),
+    h('p', {}, g.linea ? `Línea: ${lista(g.linea)}, ${premio(g.linea, premios.linea)}` : 'Nadie ha cantado línea'),
     h('button', { className: 'boton principal enorme', onclick: () => red.di({ t: 'nueva' }) }, 'Preparar otra partida'),
+    sala.acumulado > 0 && h('button', { className: 'boton especial', onclick: () => red.di({ t: 'nueva', especial: true }) }, `Preparar el bingo especial · ${euros(sala.acumulado)} acumulados`),
     h('button', { className: 'boton menor', onclick: abrirAjustes }, 'Ver cuentas'),
   );
 }
@@ -260,7 +263,13 @@ function recibir(nueva) {
   $('#empezar').textContent = cartones ? `Empezar con ${cartones} ${cartones === 1 ? 'cartón' : 'cartones'} · ${euros(cartones * sala.config.precio)}` : 'Esperando jugadores';
 
   $('#j-partida').textContent = sala.partida;
-  $('#j-bote').textContent = euros(sala.bote);
+  $('#j-premio-linea').textContent = euros(sala.premios.linea);
+  $('#j-premio-bingo').textContent = euros(sala.premios.bingo);
+  $('#j-especial').hidden = !sala.especial;
+  $('#especial').disabled = !sala.acumulado;
+  $('#especial').setAttribute('aria-pressed', String(sala.especial));
+  $('#especial').textContent = !sala.acumulado ? 'Bingo especial: aún no hay nada acumulado'
+    : sala.especial ? `Bingo especial activado: el bingo se lleva además ${euros(sala.acumulado)}` : `Bingo especial · ${euros(sala.acumulado)} acumulados`;
   $('#j-linea').textContent = sala.ganadores.linea ? `· Línea: ${lista(sala.ganadores.linea)}` : '';
   $('#salidas').textContent = sala.bolas.length;
   const salidas = new Set(sala.bolas);
@@ -307,14 +316,31 @@ $('#probar', panel).addEventListener('click', async () => {
 });
 
 function pintarCuentas() {
-  const filas = [...sala.jugadores].sort((a, b) => b.gastado - a.gastado);
-  $('#cuentas', panel).hidden = !sala.recaudado;
-  $('#cuentas', panel).replaceChildren(
+  const { cuentas, bizums, historial, acumulado, recaudado } = sala;
+  const caja = $('#cuentas', panel);
+  caja.hidden = !recaudado;
+  if (!recaudado) return;
+  const saldo = (c) => c.ganado - c.gastado;
+  const conSigno = (n) => (n > 0 ? '+' : '') + euros(n);
+  caja.replaceChildren(
     h('h2', {}, 'Cuentas'),
-    h('p', { className: 'total' }, 'Total de hoy ', h('b', {}, euros(sala.recaudado))),
-    ...(sala.recaudado ? [h('ul', {}, ...filas.map((j) => h('li', {}, j.nombre, h('b', {}, euros(j.gastado)))))] : []),
-    ...(sala.historial.length ? [h('h3', {}, 'Partidas'), h('ul', {}, ...sala.historial.map((p) => h('li', {},
-      `${p.partida}. ${p.bingo ? `Bingo: ${lista(p.bingo)}` : 'Sin bingo'}${p.linea ? ` · Línea: ${lista(p.linea)}` : ''}`, h('b', {}, euros(p.bote)))))] : []),
+    h('table', {},
+      h('thead', {}, h('tr', {}, ...['Jugador', 'Gastado', 'Ganado', 'Saldo'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...[...cuentas].sort((x, y) => saldo(y) - saldo(x)).map((c) => h('tr', {},
+        h('th', { scope: 'row' }, c.nombre), h('td', {}, euros(c.gastado)), h('td', {}, euros(c.ganado)),
+        h('td', { className: saldo(c) < 0 ? 'debe' : 'cobra' }, conSigno(saldo(c)))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'Total'), h('td', {}, euros(recaudado)),
+        h('td', {}, euros(cuentas.reduce((t, c) => t + c.ganado, 0))), h('td')))),
+    h('p', { className: 'total' }, 'Acumulado para el bingo especial ', h('b', {}, euros(acumulado))),
+    h('h3', {}, 'Bizums para quedar en paz'),
+    ...(!bizums ? [h('p', {}, 'Se calculan al acabar la partida.')]
+      : !bizums.length ? [h('p', {}, 'Nadie debe nada.')]
+        : [h('ul', { className: 'bizums' }, ...bizums.map((p) => h('li', {},
+          h('span', {}, h('b', {}, p.de), ' paga a ', h('b', {}, p.a ?? 'quien guarde el bote especial')), h('b', {}, euros(p.importe))))),
+        acumulado > 0 && h('p', {}, 'Jugad el bingo especial antes de hacer los bizums y no quedará bote que guardar.')].filter(Boolean)),
+    ...(historial.length ? [h('h3', {}, 'Partidas'), h('ul', {}, ...historial.map((p) => h('li', {},
+      `${p.partida}. ${p.especial ? 'Especial. ' : ''}${p.bingo ? `Bingo: ${lista(p.bingo)} (${euros(p.premios.bingo)})` : 'Sin bingo'}${p.linea ? ` · Línea: ${lista(p.linea)} (${euros(p.premios.linea)})` : ''}`,
+      h('b', {}, euros(p.bote)))))] : []),
   );
 }
 
@@ -331,6 +357,7 @@ $('#terminar').addEventListener('click', () => {
   $('#dialogo').close();
 });
 
+$('#especial').addEventListener('click', () => red.di({ t: 'especial', si: !sala.especial }));
 $('#empezar').addEventListener('click', async () => {
   pausado = false;
   await activar();

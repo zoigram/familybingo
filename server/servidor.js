@@ -108,13 +108,17 @@ export async function arrancar({ puerto = 3000, datos = 'data', url = '' } = {})
   };
   const delMaestro = {
     configurar: (s, m) => s.configurar(m.config ?? {}),
+    especial: (s, m) => s.marcarEspecial(m.si),
     empezar: (s) => s.empezar(),
     // `tras` y `tipo` evitan repetir la orden si el maestro la reenvía por mala conexión.
     bola: (s, m) => (m.tras === s.bolas.length) && s.sacarBola(),
     cantada: (s, m) => s.bolaCantada(m.total),
     seguir: (s, m) => (m.tipo === s.comprobacion?.tipo) && s.seguir(),
     terminar: (s) => s.terminar(),
-    nueva: (s) => s.nuevaPartida(),
+    nueva: (s, m) => {
+      s.nuevaPartida();
+      if (m.especial) s.marcarEspecial(true);
+    },
     quitar: (s, m) => s.quitar(m.id),
   };
   const delJugador = {

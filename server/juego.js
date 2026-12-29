@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { barajar, nuevoCarton } from './carton.js';
+import { bizums, partir, premios } from './cuentas.js';
 
 export const VOCES = ['carmen', 'paco', 'lola', 'abuelo'];
 export const MAX_CARTONES = 6;
@@ -23,6 +24,8 @@ export class Sala {
     this.config = { precio: 20, velocidad: 'normal', rimas: 'aveces', tono: 'familiar', voz: 'carmen' };
     this.jugadores = new Map();
     this.recaudado = 0;
+    this.acumulado = 0; // para el bingo especial
+    this.idos = []; // cuentas de quien ya no está en la sala
     this.partida = 1;
     this.historial = [];
     this.usado = Date.now();
@@ -35,6 +38,7 @@ export class Sala {
     this.bolas = [];
     this.cantadas = 0; // bolas que la voz del maestro ya ha dicho enteras
     this.bote = 0;
+    this.especial = false;
     this.ganadores = { linea: null, bingo: null };
     this.comprobacion = null;
     this.cola = [];
@@ -61,15 +65,22 @@ export class Sala {
     const usados = new Set([...this.jugadores.values()].map((j) => j.nombre.toLowerCase()));
     let final = limpio;
     for (let i = 2; usados.has(final.toLowerCase()); i++) final = `${limpio} ${i}`;
+    // Quien vuelve con el mismo nombre recupera sus cuentas.
+    const ido = this.idos.find((c) => c.nombre.toLowerCase() === final.toLowerCase());
+    if (ido) this.idos.splice(this.idos.indexOf(ido), 1);
     this.jugadores.set(token, {
       id: randomInt(2 ** 40).toString(36), nombre: final, cartones: reparte(cuantos(cartones)),
-      juega: false, gastado: 0, fallos: {}, ayuda: false,
+      juega: false, gastado: ido?.gastado ?? 0, ganado: ido?.ganado ?? 0, fallos: {}, ayuda: false,
     });
   }
 
   quitar(id) {
     exigir(!this.enCurso, 'Espera a que acabe la partida para quitar a alguien.');
-    for (const [token, j] of this.jugadores) if (j.id === id) this.jugadores.delete(token);
+    for (const [token, j] of this.jugadores) {
+      if (j.id !== id) continue;
+      this.jugadores.delete(token);
+      if (j.gastado) this.idos.push({ nombre: j.nombre, gastado: j.gastado, ganado: j.ganado });
+    }
   }
 
   /** Reparte cartones nuevos. */
@@ -78,6 +89,13 @@ export class Sala {
     exigir(!this.enCurso || !j.juega, 'No se pueden cambiar los cartones a mitad de partida.');
     exigir(this.estado !== 'terminada', 'Espera a la siguiente partida para cambiar los cartones.');
     j.cartones = reparte(cuantos(n));
+  }
+
+  /** La próxima partida será (o no) el bingo especial, que se lleva lo acumulado. */
+  marcarEspecial(si) {
+    exigir(this.estado === 'espera', 'El bingo especial se elige antes de empezar la partida.');
+    exigir(si !== true || this.acumulado, 'Todavía no hay nada acumulado para el bingo especial.');
+    this.especial = si === true;
   }
 
   empezar() {
@@ -167,7 +185,24 @@ export class Sala {
     this.estado = 'terminada';
     this.comprobacion = null;
     this.cola = [];
-    this.historial.push({ partida: this.partida, bote: this.bote, ...this.ganadores });
+    const jugada = { partida: this.partida, bote: this.bote, especial: this.especial, ...this.ganadores };
+    this.historial.push({ ...jugada, premios: this.#repartir(jugada) });
+  }
+
+  /** Apunta los premios a quien los gana; lo que no se lleva nadie se acumula. */
+  #repartir({ bote, especial, linea, bingo }) {
+    const toca = premios({ bote, especial, acumulado: this.acumulado, hayLinea: Boolean(linea) });
+    const pagado = { linea: linea ? toca.linea : 0, bingo: bingo ? toca.bingo : 0 };
+    this.acumulado += bote - pagado.linea - pagado.bingo;
+    for (const [nombres, total] of [[linea, pagado.linea], [bingo, pagado.bingo]]) {
+      if (!nombres) continue;
+      partir(total, nombres.length).forEach((parte, i) => {
+        const j = [...this.jugadores.values()].find((x) => x.nombre === nombres[i]);
+        if (j) j.ganado += parte;
+        else this.acumulado += parte;
+      });
+    }
+    return pagado;
   }
 
   nuevaPartida() {
@@ -203,11 +238,15 @@ export class Sala {
   }
 
   #comun() {
-    const { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, config } = this;
-    return { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, precio: config.precio, voz: config.voz };
+    const { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, config, especial, acumulado } = this;
+    return { codigo, partida, estado, bolas, cantadas, bote, ganadores, comprobacion, precio: config.precio, voz: config.voz, especial, acumulado,
+      premios: premios({ bote, especial, acumulado }) };
   }
 
   vistaMaestro() {
+    const cuentas = [...this.jugadores.values(), ...this.idos]
+      .map(({ nombre, gastado, ganado }) => ({ nombre, gastado, ganado }))
+      .filter((c) => c.gastado);
     const ultima = this.bolas.at(-1);
     return {
       ...this.#comun(),
@@ -217,8 +256,10 @@ export class Sala {
       config: this.config,
       recaudado: this.recaudado,
       historial: this.historial,
+      cuentas,
+      bizums: this.enCurso ? null : bizums(cuentas), // a mitad de partida aún hay premios por repartir
       jugadores: [...this.jugadores.values()].map((j) => ({
-        id: j.id, nombre: j.nombre, cartones: j.cartones.length, juega: j.juega, gastado: j.gastado, ayuda: Boolean(j.ayuda),
+        id: j.id, nombre: j.nombre, cartones: j.cartones.length, juega: j.juega, ayuda: Boolean(j.ayuda),
       })),
     };
   }
@@ -226,11 +267,11 @@ export class Sala {
   vistaJugador(token) {
     const j = this.jugadores.get(token);
     if (!j) return null;
-    const { id, nombre, cartones, juega, gastado, ayuda = false } = j;
+    const { id, nombre, cartones, juega, gastado, ganado, ayuda = false } = j;
     // El resultado no se adelanta: lo canta el maestro.
     const c = this.comprobacion;
     const comprobacion = c && { tipo: c.tipo, nombres: c.resultados.map((r) => r.nombre) };
-    return { ...this.#comun(), comprobacion, yo: { id, nombre, cartones, juega, gastado, ayuda } };
+    return { ...this.#comun(), comprobacion, yo: { id, nombre, cartones, juega, gastado, ganado, ayuda } };
   }
 
   toJSON() { return { ...this, jugadores: [...this.jugadores] }; }
@@ -239,6 +280,11 @@ export class Sala {
     const sala = new Sala(datos.codigo, datos.maestro);
     const config = { ...sala.config, ...datos.config };
     if (!VOCES.includes(config.voz)) config.voz = VOCES[0]; // sala guardada con una voz que ya no está
-    return Object.assign(sala, datos, { config, jugadores: new Map(datos.jugadores) });
+    Object.assign(sala, datos, { config, jugadores: new Map(datos.jugadores) });
+    if (datos.acumulado === undefined) { // guardada antes de que hubiera premios: se reparten ahora
+      for (const j of sala.jugadores.values()) j.ganado = 0;
+      sala.historial = sala.historial.map((p) => ({ ...p, premios: sala.#repartir(p) }));
+    }
+    return sala;
   }
 }

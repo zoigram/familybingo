@@ -164,7 +164,7 @@ function mensajePrevio() {
     return `${g.bingo ? `¡Bingo de ${lista(g.bingo)}!` : 'Partida terminada.'} Espera a que el maestro prepare la siguiente.`;
   }
   if (estado !== 'espera') return 'La partida ya ha empezado. Juegas en la siguiente.';
-  return `Esperando a que el maestro empiece. Pagas ${euros(precio * yo.cartones.length)}.`;
+  return `${sala.especial ? `¡Bingo especial! Hay ${euros(sala.acumulado)} acumulados. ` : ''}Esperando a que el maestro empiece. Pagas ${euros(precio * yo.cartones.length)}.`;
 }
 
 let dibujados = '';
@@ -181,7 +181,7 @@ function recibir(nueva) {
   const jugando = yo.juega && (estado === 'jugando' || estado === 'comprobando');
   $('#yo').textContent = yo.nombre;
   $('#datos').textContent = sala.maestroConectado
-    ? (estado === 'espera' ? `Partida ${sala.partida}` : `Bote ${euros(sala.bote)} · ${bolas.length} bolas`)
+    ? (estado === 'espera' ? `Partida ${sala.partida}` : `${sala.especial ? 'Especial' : 'Bingo'} ${euros(sala.premios.bingo)} · ${bolas.length} bolas`)
     : 'El maestro se ha desconectado';
   $('#ultimas').replaceChildren(...bolas.slice(-4).reverse().map((n, i) => bola(n, !i && antes && bolas.length > antes.bolas.length ? 'nueva' : '')));
 

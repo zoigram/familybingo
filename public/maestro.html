@@ -25,6 +25,7 @@
       <ul id="jugadores" class="jugadores"></ul>
     </div>
     <div class="panel" id="hueco-ajustes"></div>
+    <button id="especial" class="boton especial" aria-pressed="false"></button>
     <button id="empezar" class="boton principal enorme">Empezar</button>
   </div>
 </section>
@@ -32,7 +33,9 @@
 <section id="juego" class="juego" hidden>
   <header class="barra">
     <span>Partida <b id="j-partida"></b></span>
-    <span>Bote <b id="j-bote"></b></span>
+    <span id="j-especial" class="etiqueta" hidden>Bingo especial</span>
+    <span>Línea <b id="j-premio-linea"></b></span>
+    <span>Bingo <b id="j-premio-bingo"></b></span>
     <span>Código <b id="j-codigo"></b></span>
     <button id="abrir-ajustes" class="boton menor">Ajustes y cuentas</button>
   </header>

@@ -8,6 +8,7 @@ Bingo de 90 bolas para jugar en familia, sin registro. Una pantalla hace de maes
 2. Los demás escanean el QR, ponen su nombre y eligen de 1 a 6 cartones.
 3. Pulsa **Empezar**. Cada uno tacha sus números tocándolos. Con el botón **Ayuda** (niños, personas ciegas), el móvil los tacha solo, los dice en voz alta y canta línea y bingo.
 4. Al pulsar **¡Línea!** o **¡Bingo!** se para el canto, y el maestro comprueba el cartón con las bolas que han salido.
+5. De cada partida, la línea se lleva el 15 % y el bingo el 70 %; el resto se acumula hasta que actives el **Bingo especial**. En **Cuentas** está lo gastado y ganado por cada uno y los bizums que hay que hacer.
 
 El maestro tiene que seguir abierto: es quien da voz y ritmo. Si se recarga la página, la partida continúa donde estaba. Las salas se borran tras 12 horas sin uso.
 
