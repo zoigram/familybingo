@@ -4,7 +4,6 @@ import { $, aviso, bola, euros, guardar, h, leer, lista, pantallaDespierta } fro
 import { Voz } from './voz.js';
 
 const PAUSA = { lenta: 3300, normal: 1600, rapida: 800 }; // desde que calla la voz
-const HUECO_MOVIL = 2900; // mínimo cuando el móvil de alguien con ayuda va a hablar
 const FRASES = ['inicio', 'linea', 'bingo', 'linea-si', 'linea-no', 'bingo-si', 'bingo-no', 'fin'];
 const LISTAS = { familiar: ['r'], picante: ['p'], todas: ['r', 'p'] };
 
@@ -69,8 +68,7 @@ async function dirigir() {
       if (await decir('f-inicio')) await pedirBola();
     } else {
       const antes = momento(sala);
-      const pausa = PAUSA[sala.config.velocidad] * (conRima ? 0.6 : 1);
-      await dormir(sala.hablaMovil ? Math.max(pausa, HUECO_MOVIL) : pausa);
+      await dormir(PAUSA[sala.config.velocidad] * (conRima ? 0.6 : 1));
       if (!pausado && momento(sala) === antes) await pedirBola();
     }
   }
@@ -111,9 +109,7 @@ async function anunciar() {
   const vigente = () => activo && sala.estado === 'comprobando' && sala.comprobacion.tipo === tipo;
   pintarCartel(h('h2', {}, tipo === 'linea' ? '¡Han cantado línea!' : '¡Han cantado bingo!'),
     h('p', { className: 'cartel-nombre' }, lista(resultados.map((r) => r.nombre))));
-  // Primero se lo dice su móvil a quien juega con ayuda.
-  if (resultados.some((r) => r.ayuda)) await new Promise((ok) => { setTimeout(ok, 1900); });
-  if (!vigente() || !await decir(`f-${tipo}`)) return;
+  if (!await decir(`f-${tipo}`)) return;
   // Mientras se comprueba puede cantar alguien más: la lista crece.
   for (let i = 0; i < sala.comprobacion.resultados.length; i++) {
     const r = sala.comprobacion.resultados[i];

@@ -151,7 +151,7 @@ export class Sala {
       for (const j of this.jugadores.values()) {
         if (!j.ayuda || !j.juega || this.#haCantado(j, tipo)) continue;
         const resultado = this.#comprobar(j, tipo);
-        if (resultado.ok) this.#anotar(tipo, { ...resultado, ayuda: true });
+        if (resultado.ok) this.#anotar(tipo, resultado);
       }
     }
   }
@@ -247,12 +247,8 @@ export class Sala {
     const cuentas = [...this.jugadores.values(), ...this.idos]
       .map(({ nombre, gastado, ganado }) => ({ nombre, gastado, ganado }))
       .filter((c) => c.gastado);
-    const ultima = this.bolas.at(-1);
     return {
       ...this.#comun(),
-      // A alguien con ayuda se lo va a decir su móvil: hay que dejarle hueco.
-      hablaMovil: [...this.jugadores.values()].some((j) => j.ayuda && j.juega
-        && j.cartones.some((c) => c.filas.flat().includes(ultima))),
       config: this.config,
       recaudado: this.recaudado,
       historial: this.historial,

@@ -220,12 +220,10 @@ test('con ayuda, la sala canta sola línea y bingo cuando el maestro acaba de de
   const [f1, f2, f3] = filas(s, 't0');
   sacar(s, f1);
   assert.equal(s.estado, 'jugando');
-  assert.equal(s.vistaMaestro().hablaMovil, true);
   s.bolaCantada(4); // aviso atrasado
   assert.equal(s.estado, 'jugando');
   s.bolaCantada(5);
   assert.equal(s.comprobacion.tipo, 'linea');
-  assert.equal(s.comprobacion.resultados[0].ayuda, true);
   s.seguir();
   assert.deepEqual(s.ganadores.linea, ['J0']);
   sacar(s, [...f2, ...f3]);

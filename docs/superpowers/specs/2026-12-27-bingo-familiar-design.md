@@ -32,7 +32,7 @@
 - Tras un canto erróneo, ese jugador no puede repetirlo hasta la bola siguiente.
 - Si el canto corta la voz de una bola, esa bola se repite al seguir.
 - Los números se dicen una sola vez, sin repetirlos por cifras: así lo pidió el usuario, para que no se haga largo.
-- La ayuda actúa cuando el maestro termina de decir la bola: ni se adelanta ni se pisan las voces. El canto automático va en el servidor, así funciona con el móvil bloqueado. Si va a hablar un móvil, el maestro deja al menos 2,9 s antes de la bola siguiente.
+- La ayuda actúa cuando el maestro termina de decir la bola: no se adelanta a su voz. El canto automático va en el servidor, así funciona con el móvil bloqueado. El maestro no espera a los móviles con ayuda: el ritmo es el mismo para todos.
 - La pantalla no se apaga aunque nadie la toque; donde el permiso del navegador no basta, se reproduce un vídeo negro invisible.
 - Si el móvil corta el sonido (al salir de la app, una llamada, una pausa larga), se rehace solo; si hace falta un toque, la partida espera y lo pide: nunca sigue muda.
 - Al actualizar el servidor, las páginas abiertas se recargan solas y siguen en su sala.
